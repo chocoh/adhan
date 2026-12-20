@@ -26,7 +26,7 @@ const VILLES = [
 const lieuDe = ([nom, lat, lng, tz]) => ({ nom, lat, lng, tz });
 
 // --- Réglages enregistrés sur l'appareil
-const defaut = { lieu: lieuDe(VILLES[0]), choisi: false, methode: "uoif", hanafi: false, ajust: {}, hAdj: 0, alertes: false, cloches: Object.fromEntries(PRIERES.map(p => [p, true])), volume: 80, veille: false, sons: {}, derniere: 0 };
+const defaut = { lieu: lieuDe(VILLES[0]), choisi: false, methode: "uoif", hanafi: false, ajust: {}, hAdj: 0, alertes: false, cloches: Object.fromEntries(PRIERES.map(p => [p, true])), volume: 80, veille: false, voix: "adhan-1", sons: {}, derniere: 0 };
 let S = { ...defaut };
 try { S = { ...defaut, ...JSON.parse(localStorage.getItem("adhan") || "{}") }; } catch {}
 const sauver = () => { try { localStorage.setItem("adhan", JSON.stringify(S)); } catch {} };
@@ -146,6 +146,10 @@ async function jouer(k) {
     const f = (k === "fajr" && await enBase("readonly", s => s.get("fajr"))) || await enBase("readonly", s => s.get("adhan"));
     if (f) buf = await c.decodeAudioData(f);
   } catch (e) { console.warn("Son illisible, carillon utilisé", e); }
+  if (!buf && S.voix !== "carillon") {
+    try { buf = await c.decodeAudioData(await (await fetch(`sons/${S.voix}.m4a`)).arrayBuffer()); }
+    catch (e) { console.warn("Adhan indisponible, carillon utilisé", e); }
+  }
   buf ||= await carillon();
   if (moi !== demande) return;
   gain = c.createGain(); gain.gain.value = S.volume / 100;
@@ -181,7 +185,8 @@ function etatAlertes() {
   const n = "Notification" in window ? Notification.permission : "absent";
   $("activer").textContent = S.alertes ? "Couper les alertes" : "Activer les alertes";
   $("etat").textContent = !S.alertes ? "Les alertes sont coupées." : n === "granted" ? "Son et notifications activés." : n === "denied" ? "Son activé. Les notifications sont bloquées dans les réglages du navigateur." : n === "absent" ? "Son activé. Sur iPhone, ajoute l'app à l'écran d'accueil pour avoir aussi les notifications." : "Son activé, sans notifications.";
-  $("nomAdhan").textContent = S.sons.adhan || "Carillon";
+  $("nomAdhan").textContent = S.sons.adhan || "Voix choisie ci-dessus";
+  for (const k of ["adhan", "fajr"]) document.querySelector(`[data-retirer=${k}]`).hidden = !S.sons[k];
   $("nomFajr").textContent = S.sons.fajr || "Comme l'adhan";
   const muet = S.alertes && ctx?.state !== "running", a = $("alerte");
   a.hidden = S.choisi && S.alertes && !muet;
@@ -268,7 +273,7 @@ $("mPlus").onclick = () => { debutMois = plus(debutMois, 32); calendrier(); };
 function reglages() {
   const i = VILLES.findIndex(v => v[0] === S.lieu.nom);
   $("ville").value = i; $("methode").value = S.methode; $("asr").value = +S.hanafi;
-  $("volume").value = S.volume; $("veille").checked = S.veille;
+  $("voix").value = S.voix; $("volume").value = S.volume; $("veille").checked = S.veille;
   $("ajust").innerHTML = Object.keys(NOMS).map(k => `<div class="pas"><span>${NOMS[k]}</span><button data-a="${k}" data-n="-1" type="button" aria-label="${NOMS[k]}, une minute de moins">−</button><output>${signe(S.ajust[k])} min</output><button data-a="${k}" data-n="1" type="button" aria-label="${NOMS[k]}, une minute de plus">+</button></div>`).join("");
   $("hAdj").textContent = `${signe(S.hAdj)} j`;
 }
@@ -277,6 +282,7 @@ const maj = p => { Object.assign(S, p); S.derniere = Date.now(); sauver(); regla
 $("ville").innerHTML = `<option value="-1" disabled>Autre lieu</option>` + VILLES.map((v, i) => `<option value="${i}">${v[0]}</option>`).join("");
 $("methode").innerHTML = Object.entries(METHODES).map(([k, m]) => `<option value="${k}">${m.nom}</option>`).join("");
 $("ville").onchange = e => { const v = VILLES[e.target.value]; $("geoInfo").textContent = ""; maj({ lieu: lieuDe(v), methode: v[4], choisi: true }); };
+$("voix").onchange = e => { S.voix = e.target.value; sauver(); jouer("adhan"); $("sNom").textContent = "Écoute de l'adhan"; $("sonne").hidden = false; };
 $("methode").onchange = e => maj({ methode: e.target.value });
 $("asr").onchange = e => maj({ hanafi: e.target.value === "1" });
 $("volume").oninput = e => { S.volume = +e.target.value; sauver(); if (source) gain.gain.value = S.volume / 100; };
@@ -332,6 +338,7 @@ document.addEventListener("click", e => {
   if (d.k) { S.cloches = { ...S.cloches, [d.k]: !S.cloches[d.k] }; sauver(); rafraichir(); document.querySelector(`[data-k=${d.k}]`).focus(); }
   if (d.a) { const a = d.a, n = d.n; maj({ ajust: { ...S.ajust, [a]: Math.max(-60, Math.min(60, (S.ajust[a] || 0) + +n)) } }); document.querySelector(`[data-a=${a}][data-n="${n}"]`).focus(); }
   if (d.h) { debutMois = null; maj({ hAdj: Math.max(-2, Math.min(2, S.hAdj + +d.h)) }); }
+  if (d.retirer) { const k = d.retirer; enBase("readwrite", s => s.delete(k)).catch(e => console.warn(e)); const sons = { ...S.sons }; delete sons[k]; S.sons = sons; sauver(); etatAlertes(); }
   if (d.test) { $("sNom").textContent = "Écoute de l'adhan"; jouer(d.test); $("sonne").hidden = false; }
 });
 function aller(v) {

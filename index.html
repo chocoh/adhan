@@ -81,19 +81,28 @@
     <h2>Adhan</h2>
     <button id="activer" class="plein" type="button">Activer les alertes</button>
     <p id="etat" class="petit" role="status"></p>
+    <label for="voix">Voix de l'adhan</label>
+    <select id="voix">
+      <option value="adhan-1">Adhan 1, mélodieux (2 min 34)</option>
+      <option value="adhan-2">Adhan 2, Aaqib Azeez (1 min 27)</option>
+      <option value="carillon">Carillon discret</option>
+    </select>
     <div class="son">
       <span><b>Adhan</b><small id="nomAdhan"></small></span>
       <button data-test="adhan" type="button">Écouter</button>
-      <label class="bouton">Choisir<input type="file" id="fAdhan" accept="audio/*"></label>
+      <button data-retirer="adhan" type="button" hidden>Retirer</button>
+      <label class="bouton">Mon fichier<input type="file" id="fAdhan" accept="audio/*"></label>
     </div>
     <div class="son">
       <span><b>Adhan du Fajr</b><small id="nomFajr"></small></span>
       <button data-test="fajr" type="button">Écouter</button>
-      <label class="bouton">Choisir<input type="file" id="fFajr" accept="audio/*"></label>
+      <button data-retirer="fajr" type="button" hidden>Retirer</button>
+      <label class="bouton">Mon fichier<input type="file" id="fFajr" accept="audio/*"></label>
     </div>
     <label for="volume">Volume</label>
     <input id="volume" type="range" min="0" max="100">
     <label class="coche"><input id="veille" type="checkbox"> Garder l'écran allumé</label>
+    <p class="petit">Enregistrements libres de droits (CC0), Wikimedia Commons.</p>
     <p class="petit">L'adhan sonne tant que l'app reste ouverte. Si tu la fermes, le téléphone ne la réveille pas.</p>
 
     <h2>Ajuster les minutes</h2>
