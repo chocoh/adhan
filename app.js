@@ -29,7 +29,7 @@ const VILLES = [
 const lieuDe = ([nom, lat, lng, tz]) => ({ nom, lat, lng, tz });
 
 // --- Réglages enregistrés sur l'appareil
-const defaut = { lieu: lieuDe(VILLES[0]), choisi: false, methode: "uoif", hanafi: false, ajust: {}, hAdj: 0, alertes: false, cloches: Object.fromEntries(PRIERES.map(p => [p, true])), volume: 80, veille: false, voix: "adhan-1", marque: null, taille: 1, recitateur: "ar.alafasy", sons: {}, derniere: 0 };
+const defaut = { lieu: lieuDe(VILLES[0]), choisi: false, methode: "uoif", hanafi: false, ajust: {}, hAdj: 0, alertes: false, cloches: Object.fromEntries(PRIERES.map(p => [p, true])), volume: 80, veille: false, voix: "adhan-1", marque: null, taille: 1, recitateur: "ar.alafasy", suhoor: 45, sons: {}, derniere: 0 };
 let S = { ...defaut };
 try { S = { ...defaut, ...JSON.parse(localStorage.getItem("adhan") || "{}") }; } catch {}
 const sauver = () => { try { localStorage.setItem("adhan", JSON.stringify(S)); } catch {} };
@@ -57,7 +57,9 @@ function situation(now) {
 }
 
 const CLOCHE = { true: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/>', false: '<path d="M6 16V11a6 6 0 0 1 9.5-4.9M18 11v5l1.5 2H8M10 21h4M4 4l16 16"/>' };
-const NUIT = { tiers: "Dernier tiers de la nuit" };
+const NUIT = { tiers: "Dernier tiers de la nuit", suhoor: "Réveil du suhûr" };
+// Heure du réveil du suhûr pour la nuit qui finit au Fajr du jour j, ou null hors Ramadan.
+const suhoorDe = j => S.suhoor > 0 && hijri(j, S.hAdj).m === 9 ? calc(j).fajr - S.suhoor * 6e4 : null;
 const nomDe = k => NOMS[k] || NUIT[k];
 function nuit(j) {
   const m = calc(j).maghrib, f = calc(plus(j, 1)).fajr, d = f - m;
@@ -72,7 +74,8 @@ function dessinerListe(s) {
   }).join("") + (() => {
     // La nuit va du Maghrib de ce jour au Fajr du lendemain.
     const n = nuit(j), on = !!S.cloches.tiers;
-    return `<li class="lever"><span>Milieu de la nuit</span><time>${heure(n.milieu)}</time><i></i></li><li class="nuit"><span>Dernier tiers de la nuit<small>Jusqu'au Fajr à ${heure(n.fajr)}</small></span><time>${heure(n.tiers)}</time><button class="cloche" type="button" data-k="tiers" aria-pressed="${on}" aria-label="Alerte du dernier tiers de la nuit"><svg viewBox="0 0 24 24">${CLOCHE[on]}</svg></button></li>`;
+    const su = suhoorDe(plus(j, 1));
+    return `<li class="lever"><span>Milieu de la nuit</span><time>${heure(n.milieu)}</time><i></i></li><li class="nuit"><span>Dernier tiers de la nuit<small>Jusqu'au Fajr à ${heure(n.fajr)}</small></span><time>${heure(n.tiers)}</time><button class="cloche" type="button" data-k="tiers" aria-pressed="${on}" aria-label="Alerte du dernier tiers de la nuit"><svg viewBox="0 0 24 24">${CLOCHE[on]}</svg></button></li>${su ? `<li class="lever"><span>Réveil du suhûr<small>Ramadan : manger avant le Fajr à ${heure(n.fajr)}</small></span><time>${heure(su)}</time><i></i></li>` : ""}`;
   })();
   $("methodeInfo").textContent = METHODES[S.methode].nom;
 }
@@ -155,7 +158,7 @@ async function jouer(k) {
   arreter();
   const moi = demande, c = audio();
   let buf;
-  if (k === "tiers") buf = await carillon();
+  if (k === "tiers" || k === "suhoor") buf = await carillon();
   else try {
     const f = (k === "fajr" && await enBase("readonly", s => s.get("fajr"))) || await enBase("readonly", s => s.get("adhan"));
     if (f) buf = await c.decodeAudioData(f);
@@ -175,7 +178,7 @@ function sonner(k, ms) {
   voix.pause();
   jouer(k);
   $("sNom").textContent = `${nomDe(k)}, il est ${heure(ms)}`;
-  const titre = k === "tiers" ? "Le dernier tiers de la nuit commence" : `C'est l'heure de ${NOMS[k]}`;
+  const titre = k === "tiers" ? "Le dernier tiers de la nuit commence" : k === "suhoor" ? "Réveille-toi pour le suhûr" : `C'est l'heure de ${NOMS[k]}`;
   $("sonne").hidden = false;
   if (bureau?.notification) bureau.notification.show({ body: `${titre} : ${heure(ms)}, ${S.lieu.nom}` }).catch(e => console.warn(e));
   else if ("Notification" in window && Notification.permission === "granted")
@@ -187,6 +190,8 @@ function verifier(s, now) {
   // Dernier tiers de la nuit d'hier soir (il tombe après minuit).
   const ti = nuit(plus(s.j, -1)).tiers;
   if (ti <= now && now - ti < 18e4 && ti > S.derniere) { S.derniere = ti; sauver(); if (S.cloches.tiers) sonner("tiers", ti); }
+  const su = suhoorDe(s.j);
+  if (su && su <= now && now - su < 18e4 && su > (S.dSuhoor || 0)) { S.dSuhoor = su; sauver(); sonner("suhoor", su); }
   for (const t of [s.hier, s.t]) for (const k of PRIERES) {
     const ms = t[k];
     if (ms <= now && now - ms < 18e4 && ms > S.derniere) {
@@ -294,7 +299,7 @@ $("mPlus").onclick = () => { debutMois = plus(debutMois, 32); calendrier(); };
 function reglages() {
   const i = VILLES.findIndex(v => v[0] === S.lieu.nom);
   $("ville").value = i; $("methode").value = S.methode; $("asr").value = +S.hanafi;
-  $("voix").value = S.voix; $("volume").value = S.volume; $("veille").checked = S.veille;
+  $("voix").value = S.voix; $("volume").value = S.volume; $("veille").checked = S.veille; $("suhoor").value = S.suhoor;
   $("ajust").innerHTML = Object.keys(NOMS).map(k => `<div class="pas"><span>${NOMS[k]}</span><button data-a="${k}" data-n="-1" type="button" aria-label="${NOMS[k]}, une minute de moins">−</button><output>${signe(S.ajust[k])} min</output><button data-a="${k}" data-n="1" type="button" aria-label="${NOMS[k]}, une minute de plus">+</button></div>`).join("");
   $("hAdj").textContent = `${signe(S.hAdj)} j`;
 }
@@ -307,6 +312,7 @@ $("voix").onchange = e => { S.voix = e.target.value; sauver(); jouer("adhan"); $
 $("methode").onchange = e => maj({ methode: e.target.value });
 $("asr").onchange = e => maj({ hanafi: e.target.value === "1" });
 $("volume").oninput = e => { S.volume = +e.target.value; sauver(); if (source) gain.gain.value = S.volume / 100; };
+$("suhoor").onchange = e => { S.suhoor = +e.target.value; sauver(); maj(); };
 $("veille").onchange = e => { S.veille = e.target.checked; sauver(); garderEcran(); };
 // Recherche de ville : coordonnées et fuseau horaire exacts (Open-Meteo, sans clé).
 const METHODE_PAYS = { FR: "uoif", BE: "mwl", US: "isna", CA: "isna", EG: "egypte", SA: "makkah", PK: "karachi", TN: "karachi" };
