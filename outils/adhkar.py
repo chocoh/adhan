@@ -141,6 +141,65 @@ DONNEES = {
     "enfants": {"nom": "Enfants", "info": "Pour protéger tes enfants et prier pour eux.", "l": ENFANTS},
     "maison": {"nom": "Maison", "info": "Pour protéger la maison et ceux qui y vivent.", "l": MAISON},
 }
+
+# Prononciation en lettres latines, à la française : ou = u, ch = sh, kh = j espagnol,
+# gh = r grasseyé, dh = th anglais de « this », th = th de « think », ' = coup de glotte ou 'ayn,
+# voyelle avec accent circonflexe = voyelle longue.
+PHON = {
+    "Coran 2:255": "Allâhou lâ ilâha illâ houwa l-hayyou l-qayyoûm, lâ ta'khoudhouhoû sinatoun wa lâ nawm, lahoû mâ fis-samâwâti wa mâ fil-ard, man dhâ lladhî yachfa'ou 'indahoû illâ bi-idhnih, ya'lamou mâ bayna aydîhim wa mâ khalfahoum, wa lâ youhîtoûna bi-chay'in min 'ilmihî illâ bimâ châ', wasi'a koursiyyouhou s-samâwâti wal-ard, wa lâ ya'oûdouhoû hifdhouhoumâ, wa houwa l-'aliyyou l-'adhîm.",
+    "Coran 2:285-286": "Âmana r-rasoûlou bimâ ounzila ilayhi min rabbihî wal-mou'minoûn, koulloun âmana billâhi wa malâ'ikatihî wa koutoubihî wa rousoulih, lâ noufarriqou bayna ahadin min rousoulih, wa qâloû sami'nâ wa ata'nâ, ghoufrânaka rabbanâ wa ilayka l-masîr. Lâ youkallifou llâhou nafsan illâ wous'ahâ, lahâ mâ kasabat wa 'alayhâ mâ ktasabat, rabbanâ lâ tou'âkhidhnâ in nasînâ aw akhta'nâ, rabbanâ wa lâ tahmil 'alaynâ isran kamâ hamaltahoû 'ala lladhîna min qablinâ, rabbanâ wa lâ touhammilnâ mâ lâ tâqata lanâ bih, wa'fou 'annâ, waghfir lanâ, warhamnâ, anta mawlânâ fansournâ 'ala l-qawmi l-kâfirîn.",
+    "Coran, sourate 112": "Bismillâhi r-rahmâni r-rahîm. Qoul houwa llâhou ahad. Allâhou s-samad. Lam yalid wa lam yoûlad. Wa lam yakoun lahoû koufouwan ahad.",
+    "Coran, sourate 113": "Bismillâhi r-rahmâni r-rahîm. Qoul a'oûdhou bi-rabbi l-falaq. Min charri mâ khalaq. Wa min charri ghâsiqin idhâ waqab. Wa min charri n-naffâthâti fil-'ouqad. Wa min charri hâsidin idhâ hasad.",
+    "Coran, sourate 114": "Bismillâhi r-rahmâni r-rahîm. Qoul a'oûdhou bi-rabbi n-nâs. Maliki n-nâs. Ilâhi n-nâs. Min charri l-waswâsi l-khannâs. Alladhî youwaswisou fî soudoûri n-nâs. Mina l-jinnati wa n-nâs.",
+    "Coran 3:38": "Hounâlika da'â zakariyyâ rabbah, qâla rabbi hab lî min ladounka dhourriyyatan tayyibah, innaka samî'ou d-dou'â'.",
+    "Coran 37:100": "Rabbi hab lî mina s-sâlihîn.",
+    "Coran 25:74": "Wa lladhîna yaqoûloûna rabbanâ hab lanâ min azwâjinâ wa dhourriyyâtinâ qourrata a'youn, waj'alnâ lil-mouttaqîna imâmâ.",
+    "Coran 14:40": "Rabbi j'alnî mouqîma s-salâti wa min dhourriyyatî, rabbanâ wa taqabbal dou'â'.",
+    "Coran 46:15": "Wa wassaynâ l-insâna bi-wâlidayhi ihsânâ, hamalat-hou oummouhoû kourhan wa wada'at-hou kourhâ, wa hamlouhoû wa fisâlouhoû thalâthoûna chahrâ, hattâ idhâ balagha achouddahoû wa balagha arba'îna sanah, qâla rabbi awzi'nî an achkoura ni'mataka llatî an'amta 'alayya wa 'alâ wâlidayya wa an a'mala sâlihan tardâh, wa aslih lî fî dhourriyyatî, innî toubtou ilayka wa innî mina l-mouslimîn.",
+    "Le matin, la royauté est à Allah": "Asbahnâ wa asbaha l-moulkou lillâh, wal-hamdou lillâh, lâ ilâha illa llâhou wahdahoû lâ charîka lah, lahou l-moulkou wa lahou l-hamdou wa houwa 'alâ koulli chay'in qadîr. Rabbi as'alouka khayra mâ fî hâdhâ l-yawmi wa khayra mâ ba'dah, wa a'oûdhou bika min charri mâ fî hâdhâ l-yawmi wa charri mâ ba'dah. Rabbi a'oûdhou bika mina l-kasali wa soû'i l-kibar. Rabbi a'oûdhou bika min 'adhâbin fin-nâri wa 'adhâbin fil-qabr.",
+    "Le soir, la royauté est à Allah": "Amsaynâ wa amsâ l-moulkou lillâh, wal-hamdou lillâh, lâ ilâha illa llâhou wahdahoû lâ charîka lah, lahou l-moulkou wa lahou l-hamdou wa houwa 'alâ koulli chay'in qadîr. Rabbi as'alouka khayra mâ fî hâdhihi l-laylati wa khayra mâ ba'dahâ, wa a'oûdhou bika min charri mâ fî hâdhihi l-laylati wa charri mâ ba'dahâ. Rabbi a'oûdhou bika mina l-kasali wa soû'i l-kibar. Rabbi a'oûdhou bika min 'adhâbin fin-nâri wa 'adhâbin fil-qabr.",
+    "Par Toi nous vivons|matin": "Allâhoumma bika asbahnâ, wa bika amsaynâ, wa bika nahyâ, wa bika namoûtou, wa ilayka n-nouchoûr.",
+    "Par Toi nous vivons|soir": "Allâhoumma bika amsaynâ, wa bika asbahnâ, wa bika nahyâ, wa bika namoûtou, wa ilayka l-masîr.",
+    "Sayyid al-istighfâr (la meilleure demande de pardon)": "Allâhoumma anta rabbî lâ ilâha illâ ant, khalaqtanî wa ana 'abdouk, wa ana 'alâ 'ahdika wa wa'dika mastata't, a'oûdhou bika min charri mâ sana't, aboû'ou laka bi-ni'matika 'alayya, wa aboû'ou bi-dhanbî, faghfir lî, fa-innahoû lâ yaghfirou dh-dhounoûba illâ ant.",
+    "Protection contre tout mal": "Bismillâhi lladhî lâ yadourrou ma'a smihî chay'oun fil-ardi wa lâ fis-samâ', wa houwa s-samî'ou l-'alîm.",
+    "Satisfait d'Allah": "Radîtou billâhi rabbâ, wa bil-islâmi dînâ, wa bi-mouhammadin (sallâ llâhou 'alayhi wa sallam) nabiyyâ.",
+    "Allah me suffit": "Hasbiya llâhou lâ ilâha illâ houwa, 'alayhi tawakkaltou, wa houwa rabbou l-'archi l-'adhîm.",
+    "Pour la santé": "Allâhoumma 'âfinî fî badanî, allâhoumma 'âfinî fî sam'î, allâhoumma 'âfinî fî basarî, lâ ilâha illâ ant.",
+    "Ô Vivant, ô Subsistant": "Yâ hayyou yâ qayyoûm, bi-rahmatika astaghîth, aslih lî cha'nî koullah, wa lâ takilnî ilâ nafsî tarfata 'ayn.",
+    "L'unicité d'Allah": "Lâ ilâha illa llâhou wahdahoû lâ charîka lah, lahou l-moulkou wa lahou l-hamdou, wa houwa 'alâ koulli chay'in qadîr.",
+    "Gloire à Allah": "Soubhâna llâhi wa bi-hamdih.",
+    "Prière sur le Prophète ﷺ": "Allâhoumma salli wa sallim 'alâ nabiyyinâ mouhammad.",
+    "Refuge par les paroles parfaites d'Allah": "A'oûdhou bi-kalimâti llâhi t-tâmmâti min charri mâ khalaq.",
+    "Protéger ses enfants (le mauvais œil, le mal)": "Ou'îdhoukoumâ bi-kalimâti llâhi t-tâmmah, min koulli chaytânin wa hâmmah, wa min koulli 'aynin lâmmah.",
+    "En entrant à la maison": "Bismillâhi walajnâ, wa bismillâhi kharajnâ, wa 'alâ rabbinâ tawakkalnâ.",
+    "En sortant de la maison": "Bismillâh, tawakkaltou 'ala llâh, wa lâ hawla wa lâ qouwwata illâ billâh.",
+    "Le soir, en fermant les portes": "Bismillâh.",
+}
+# Audio dans douas/ : enregistrements de la Citadelle du musulman (hisnmuslim.com, h*.mp3)
+# et versets récités par Mishary Alafasy (q*.mp3). Les enregistrements du matin et du soir
+# ne lisent que la formule du matin : on ne les met pas sur les versions du soir.
+AUDIO = {
+    "Coran 2:255": "h75", "Coran, sourate 112": ("h76", "Écouter les trois sourates"),
+    "Coran 2:285-286": "q2-285", "Coran 3:38": "q3-38", "Coran 37:100": "q37-100",
+    "Coran 25:74": "q25-74", "Coran 14:40": "q14-40", "Coran 46:15": "q46-15",
+    "Le matin, la royauté est à Allah": "h77", "Par Toi nous vivons|matin": "h78",
+    "Sayyid al-istighfâr (la meilleure demande de pardon)": "h79", "Protection contre tout mal": "h86",
+    "Satisfait d'Allah": "h87", "Allah me suffit": "h83", "Pour la santé": "h82",
+    "Ô Vivant, ô Subsistant": "h88", "L'unicité d'Allah": "h92", "Gloire à Allah": "h91",
+    "Prière sur le Prophète ﷺ": "h98", "Refuge par les paroles parfaites d'Allah": "h97",
+    "Protéger ses enfants (le mauvais œil, le mal)": "h146",
+    "En entrant à la maison": "h18", "En sortant de la maison": "h16",
+}
+for cat, d in DONNEES.items():
+    d["l"] = [dict(x) for x in d["l"]]
+    for x in d["l"]:
+        if not x["ar"]: continue
+        ph = PHON.get(f'{x["t"]}|{cat}') or PHON.get(x["src"]) or PHON.get(x["t"])
+        assert ph, (cat, x["t"], x["src"])
+        x["ph"] = ph
+        au = AUDIO.get(f'{x["t"]}|{cat}') or AUDIO.get(x["src"]) or AUDIO.get(x["t"])
+        if au: x["au"], x["aut"] = au if isinstance(au, tuple) else (au, "Écouter")
+
 (RACINE / "adhkar.js").write_text(
     "// Généré par outils/adhkar.py : ne pas modifier à la main.\n"
     "// Versets : Tanzil (texte uthmani) et traduction de M. Hamidullah.\n"

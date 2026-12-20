@@ -68,9 +68,11 @@
     <h2>Invocations</h2>
     <div id="dOnglets" class="onglets" role="tablist" aria-label="Catégories"></div>
     <p id="dInfo" class="petit"></p>
+    <label class="coche"><input id="dPhon" type="checkbox"> Afficher la phonétique</label>
+    <details id="dCle" class="petit"><summary>Comment lire la phonétique</summary><p>Une voyelle avec un accent (â, î, oû) se prononce longue. « ou » se lit comme dans « loup », « ch » comme dans « chat », « kh » comme la jota espagnole, « gh » comme un r grasseyé, « dh » comme le « th » anglais de <i>this</i>, « th » comme celui de <i>think</i>, et l'apostrophe ' marque un arrêt de la gorge.</p></details>
     <p id="dProgres" class="petit" role="status"></p>
     <div id="dListe"></div>
-    <p class="petit centre">Textes tirés du Coran et de la Sounna (al-Boukhârî, Mouslim, Abou Dawoud, at-Tirmidhî, an-Nasâ'î…), d'après la Citadelle du musulman. Traduction des versets : M. Hamidullah.</p>
+    <p class="petit centre">Textes tirés du Coran et de la Sounna (al-Boukhârî, Mouslim, Abou Dawoud, at-Tirmidhî, an-Nasâ'î…), d'après la Citadelle du musulman. Traduction des versets : M. Hamidullah. Enregistrements : Citadelle du musulman (hisnmuslim.com) ; versets récités par Mishary Alafasy.</p>
   </section>
 
   <section id="v-coran" hidden>
@@ -94,6 +96,7 @@
       <p id="cInfo" class="petit centre"></p>
       <div id="lecteur">
         <button id="cJouer" class="jouer" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="cIcone" d="M8 5.5v13l11-6.5z"/></svg><span id="cJouerTxt">Écouter la sourate</span></button>
+        <button id="cReduire" class="reduire" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>Réduire</button>
         <label for="recitateur" class="cache">Récitateur</label>
         <select id="recitateur"></select>
         <label for="cMode" class="cache">Langue de lecture</label>
@@ -182,6 +185,13 @@
   <button data-v="douas" type="button"><svg viewBox="0 0 24 24"><path d="M12 21c-4.5-3-8-6.2-8-10.2A4.3 4.3 0 0 1 12 8a4.3 4.3 0 0 1 8 2.8c0 4-3.5 7.2-8 10.2z"/></svg>Douas</button>
   <button data-v="reglages" type="button"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Réglages</button>
 </nav>
+
+<div id="mini" role="region" aria-label="Lecture en cours" hidden>
+  <button id="mOuvrir" type="button"><b id="miniTitre"></b><small id="miniSous"></small></button>
+  <button id="mJouer" type="button" aria-label="Pause"><svg viewBox="0 0 24 24"><path id="mIcone" d="M8 5.5v13l11-6.5z"/></svg></button>
+  <button id="mSuiv" type="button" aria-label="Verset suivant"><svg viewBox="0 0 24 24"><path d="M6 5.5v13l9-6.5zM16 5.5h2.5v13H16z"/></svg></button>
+  <button id="mFermer" type="button" aria-label="Arrêter la lecture"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
 
 <div id="sonne" role="alertdialog" aria-labelledby="sNom" hidden>
   <p id="sNom"></p>

@@ -29,7 +29,7 @@ const VILLES = [
 const lieuDe = ([nom, lat, lng, tz]) => ({ nom, lat, lng, tz });
 
 // --- Réglages enregistrés sur l'appareil
-const defaut = { lieu: lieuDe(VILLES[0]), choisi: false, methode: "uoif", hanafi: false, ajust: {}, hAdj: 0, alertes: false, cloches: Object.fromEntries(PRIERES.map(p => [p, true])), volume: 80, veille: false, voix: "adhan-1", marque: null, taille: 1, recitateur: "ar.alafasy", cMode: "arfr", suhoor: 45, sons: {}, derniere: 0 };
+const defaut = { lieu: lieuDe(VILLES[0]), choisi: false, methode: "uoif", hanafi: false, ajust: {}, hAdj: 0, alertes: false, cloches: Object.fromEntries(PRIERES.map(p => [p, true])), volume: 80, veille: false, voix: "adhan-1", marque: null, taille: 1, recitateur: "ar.alafasy", cMode: "arfr", suhoor: 45, phon: true, sons: {}, derniere: 0 };
 let S = { ...defaut };
 try { S = { ...defaut, ...JSON.parse(localStorage.getItem("adhan") || "{}") }; } catch {}
 const sauver = () => { try { localStorage.setItem("adhan", JSON.stringify(S)); } catch {} };
@@ -523,7 +523,48 @@ const apres = ({ s, a, l }) => {
   if (l === "ar" && S.cMode === "arfr") return { s, a, l: "fr" };
   return a < sourates[s - 1].numberOfAyahs ? { s, a: a + 1, l: langue1() } : s < 114 ? { s: s + 1, a: s + 1 === 9 ? 1 : 0, l: langue1() } : null;
 };
+let douaEnCours = null; // { cat, i, titre } quand une invocation est en lecture
+function jouerDoua(cat, i) {
+  const x = ADHKAR[cat].l[i], meme = douaEnCours?.cat === cat && douaEnCours.i === i;
+  if (meme && !voix.paused) return voix.pause();
+  if (meme && voix.src) return void voix.play().catch(e => console.warn(e));
+  piste = null; douaEnCours = { cat, i, titre: x.t };
+  voix.src = `douas/${x.au}.mp3`;
+  voix.play().catch(e => console.warn(e));
+  if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: x.t, artist: "Invocations", album: "Adhan", artwork: [{ src: "icon-512.png", sizes: "512x512", type: "image/png" }] });
+  majLecteur();
+}
+// Mini-lecteur : reste en bas pendant qu'on navigue dans l'app.
+function majMini() {
+  const actif = !!((piste || douaEnCours) && voix.getAttribute("src")), lit = actif && !voix.paused;
+  const ici = (piste && vue === "coran" && !$("cLecture").hidden && ouverte === piste.s) || (douaEnCours && vue === "douas" && dCat === douaEnCours.cat);
+  $("mini").hidden = !actif || !!ici;
+  document.body.classList.toggle("avecMini", !$("mini").hidden);
+  $("cReduire").hidden = !(piste && piste.s === ouverte);
+  for (const b of document.querySelectorAll("[data-ecouter]")) {
+    const on = douaEnCours?.cat === dCat && douaEnCours.i === +b.dataset.ecouter && lit;
+    b.querySelector("span").textContent = on ? "Pause" : b.dataset.txt;
+    b.querySelector("path").setAttribute("d", on ? "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" : "M8 5.5v13l11-6.5z");
+  }
+  if (!actif) return;
+  $("miniTitre").textContent = piste ? `${piste.s}. ${NOMS_FR[piste.s - 1]}` : douaEnCours.titre;
+  $("miniSous").textContent = piste ? `${piste.a ? `Verset ${piste.a}` : "Basmala"} · ${piste.l === "fr" ? "Traduction" : recit()[1]}` : "Invocation";
+  $("mIcone").setAttribute("d", lit ? "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" : "M8 5.5v13l11-6.5z");
+  $("mJouer").setAttribute("aria-label", lit ? "Pause" : "Lecture");
+  $("mSuiv").hidden = !piste;
+}
+$("mJouer").onclick = () => voix.paused ? voix.play().catch(e => console.warn(e)) : voix.pause();
+$("mSuiv").onclick = () => { const n = piste && apres({ ...piste, l: "fr" }); if (n) reciter(n.s, n.a); };
+$("mFermer").onclick = () => { voix.pause(); voix.removeAttribute("src"); piste = douaEnCours = null; majLecteur(); };
+$("mOuvrir").onclick = async () => {
+  if (piste) { aller("coran"); await lire(piste.s); majLecteur(true); return; }
+  const d = douaEnCours; dCat = d.cat; aller("douas");
+  document.querySelector(`[data-ecouter="${d.i}"]`)?.closest(".dou").scrollIntoView({ block: "start" });
+};
+$("cReduire").onclick = () => coranListe();
+
 async function reciter(s, a, l = langue1()) {
+  douaEnCours = null;
   sourates ||= await json(ARTEFACT ? "coran/sourates.json" : `${API}/surah`);
   if (a === undefined) a = s === 1 || s === 9 ? 1 : 0;
   piste = { s, a, l };
@@ -535,6 +576,7 @@ async function reciter(s, a, l = langue1()) {
   majLecteur(true);
 }
 function majLecteur(suivre) {
+  majMini();
   const lit = !voix.paused && piste;
   $("lecteur").hidden = !ECOUTE;
   $("cIcone").setAttribute("d", lit ? "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" : "M8 5.5v13l11-6.5z");
@@ -548,7 +590,7 @@ function majLecteur(suivre) {
   if (v) v.classList.add("lit");
   if (suivre && lit) el.scrollIntoView({ block: el.offsetHeight > innerHeight * 0.6 ? "start" : "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 }
-voix.onended = () => { const n = piste && apres(piste); n ? reciter(n.s, n.a, n.l) : (piste = null, majLecteur()); };
+voix.onended = () => { const n = piste && apres(piste); n ? reciter(n.s, n.a, n.l) : (piste = douaEnCours = null, voix.removeAttribute("src"), majLecteur()); };
 voix.onplay = voix.onpause = () => majLecteur();
 voix.onerror = () => { if (voix.src) $("cAudioInfo").textContent = "Ce verset n'a pas pu être chargé. Vérifie ta connexion."; };
 $("cJouer").onclick = () => {
@@ -578,18 +620,23 @@ function douas() {
   const cat = ADHKAR[dCat], c = S.douas.c[dCat] ||= {};
   $("dOnglets").innerHTML = Object.entries(ADHKAR).map(([k, x]) => `<button type="button" role="tab" data-cat="${k}" aria-selected="${k === dCat}">${x.nom}</button>`).join("");
   $("dInfo").textContent = cat.info;
+  $("dPhon").checked = S.phon; $("dCle").hidden = !S.phon;
   const faites = cat.l.filter((x, i) => (c[i] || 0) >= x.n).length;
   $("dProgres").innerHTML = `${faites} sur ${cat.l.length} faites aujourd'hui${faites ? ` · <button type="button" id="dZero" class="lien-txt">Recommencer</button>` : ""}`;
   $("dListe").style.setProperty("--t", S.taille);
   $("dListe").innerHTML = cat.l.map((x, i) => {
     const n = Math.min(c[i] || 0, x.n), fait = n >= x.n;
-    return `<article class="dou${fait ? " fait" : ""}"><h3>${esc(x.t)}<small>${x.n > 1 ? `${x.n} fois` : "1 fois"}</small></h3>${x.ar ? `<p class="ar" lang="ar" dir="rtl">${esc(x.ar)}</p>` : ""}<p class="fr">${esc(x.fr)}</p><p class="src">${esc(x.src)}</p>${x.note ? `<p class="rem">${esc(x.note)}</p>` : ""}${x.sourate ? `<button type="button" class="lien" data-sourate-ouvre="${x.sourate}">Ouvrir la sourate al-Baqara</button>` : `<button type="button" class="compte" data-compte="${i}" aria-label="${esc(x.t)} : ${n} sur ${x.n}">${fait ? "✓ Fait" : x.n > 1 ? `${n} / ${x.n} · toucher pour compter` : "Marquer comme fait"}</button>`}</article>`;
+    return `<article class="dou${fait ? " fait" : ""}"><h3>${esc(x.t)}<small>${x.n > 1 ? `${x.n} fois` : "1 fois"}</small></h3>${x.ar ? `<p class="ar" lang="ar" dir="rtl">${esc(x.ar)}</p>` : ""}${x.ph && S.phon ? `<p class="ph" lang="ar-Latn">${esc(x.ph)}</p>` : ""}<p class="fr">${esc(x.fr)}</p><p class="src">${esc(x.src)}</p>${x.note ? `<p class="rem">${esc(x.note)}</p>` : ""}${x.au ? `<button type="button" class="ecouter" data-ecouter="${i}" data-txt="${esc(x.aut)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span>${esc(x.aut)}</span></button>` : ""}${x.sourate ? `<button type="button" class="lien" data-sourate-ouvre="${x.sourate}">Ouvrir la sourate al-Baqara</button>` : `<button type="button" class="compte" data-compte="${i}" aria-label="${esc(x.t)} : ${n} sur ${x.n}">${fait ? "✓ Fait" : x.n > 1 ? `${n} / ${x.n} · toucher pour compter` : "Marquer comme fait"}</button>`}</article>`;
   }).join("");
+  majMini();
 }
+$("dPhon").onchange = e => { S.phon = e.target.checked; sauver(); douas(); };
 $("v-douas").onclick = e => {
   const o = e.target.closest("[data-cat]");
   if (o) { dCat = o.dataset.cat; douas(); scrollTo(0, 0); return; }
   if (e.target.id === "dZero") { S.douas.c[dCat] = {}; sauver(); douas(); return; }
+  const ec = e.target.closest("[data-ecouter]");
+  if (ec) { jouerDoua(dCat, +ec.dataset.ecouter); return; }
   const so = e.target.closest("[data-sourate-ouvre]");
   if (so) { aller("coran"); lire(+so.dataset.sourateOuvre); return; }
   const b = e.target.closest("[data-compte]"); if (!b) return;
@@ -613,6 +660,7 @@ function aller(v) {
   if (v === "reglages") reglages();
   if (v === "coran") coranListe();
   if (v === "douas") douas();
+  majMini();
 }
 $("lieu").onclick = () => aller("reglages");
 $("jMoins").onclick = () => { decal--; rafraichir(); };
