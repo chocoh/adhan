@@ -109,8 +109,8 @@ nav button[aria-current]{color:var(--indigo);font-weight:600}
   nav{inset-inline-start:45%}
 }
 
-.onglets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0 8px}
-.onglets button{flex:1 0 auto;min-height:40px;padding:0 12px;border:1px solid var(--trait);border-radius:999px;font-weight:600;color:var(--doux)}
+.onglets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:4px 0 8px}
+.onglets button{min-height:40px;padding:0 4px;font-size:15px;border:1px solid var(--trait);border-radius:999px;font-weight:600;color:var(--doux)}
 .onglets button[aria-selected=true]{background:var(--indigo);border-color:var(--indigo);color:var(--sur)}
 .dou{padding:14px 0 16px;border-bottom:1px solid var(--trait)}
 .dou h3{font-size:17px;margin:0 0 8px;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
