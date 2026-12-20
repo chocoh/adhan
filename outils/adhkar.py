@@ -124,7 +124,7 @@ MAISON = [
         "Au nom d'Allah, je place ma confiance en Allah, et il n'y a de force ni de puissance qu'en Allah.",
         "Abou Dawoud, at-Tirmidhî", 1,
         "Il lui est dit : tu es guidé, protégé et préservé, et le Diable s'écarte de lui."),
-    {"t": "Réciter la sourate al-Baqara à la maison", "ar": "", "fr": "« Ne faites pas de vos maisons des tombeaux. Le Diable fuit la maison où l'on récite la sourate al-Baqara. »", "n": 1, "src": "Mouslim", "note": "Tu peux la lire ou la faire écouter depuis l'onglet Coran.", "sourate": 2},
+    {"t": "Réciter la sourate al-Baqara à la maison", "ar": "", "fr": "« Ne faites pas de vos maisons des tombeaux. Le Diable fuit la maison où l'on récite la sourate al-Baqara. »", "n": 1, "src": "Mouslim", "note": "Tu peux la lire ou la faire écouter depuis l'onglet Coran.", "sourate": 2, "sb": "Ouvrir la sourate al-Baqara"},
     KURSI,
     coran("Les deux derniers versets d'al-Baqara", 2, 285, 286, note="Récités dans une maison trois nuits de suite, le Diable ne s'en approche pas (at-Tirmidhî, al-Hâkim)."),
     {**KALIMAT, "n": 1, "note": "En s'installant dans un lieu : rien ne lui nuira jusqu'à ce qu'il le quitte (Mouslim). À dire aussi chaque soir, trois fois."},
@@ -135,10 +135,48 @@ MAISON = [
         "Ferme les portes en mentionnant le nom d'Allah, car le Diable n'ouvre pas une porte fermée. Couvre aussi les récipients et éteins les feux avant de dormir."),
 ]
 
+SOMMEIL = [
+    {**QULS[0], "note": "Joins tes mains, souffle dedans en récitant les trois sourates, puis passe-les sur ton corps en commençant par la tête et le visage. Trois fois (al-Boukhârî)."},
+    QULS[1], QULS[2],
+    {**KURSI, "note": "Un protecteur venant d'Allah veille sur toi et le Diable ne t'approche pas jusqu'au matin (al-Boukhârî)."},
+    coran("Les deux derniers versets d'al-Baqara", 2, 285, 286, note="Celui qui les récite la nuit, ils lui suffisent (al-Boukhârî, Mouslim)."),
+    doua("En s'allongeant",
+        "بِاسْمِكَ رَبِّي وَضَعْتُ جَنْبِي، وَبِكَ أَرْفَعُهُ، فَإِنْ أَمْسَكْتَ نَفْسِي فَارْحَمْهَا، وَإِنْ أَرْسَلْتَهَا فَاحْفَظْهَا بِمَا تَحْفَظُ بِهِ عِبَادَكَ الصَّالِحِينَ",
+        "En Ton nom, mon Seigneur, je m'allonge, et par Toi je me relève. Si Tu reprends mon âme, fais-lui miséricorde ; si Tu la renvoies, protège-la comme Tu protèges Tes serviteurs vertueux.",
+        "al-Boukhârî, Mouslim"),
+    doua("Tu as créé mon âme",
+        "اللَّهُمَّ إِنَّكَ خَلَقْتَ نَفْسِي وَأَنْتَ تَوَفَّاهَا، لَكَ مَمَاتُهَا وَمَحْيَاهَا، إِنْ أَحْيَيْتَهَا فَاحْفَظْهَا، وَإِنْ أَمَتَّهَا فَاغْفِرْ لَهَا، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَافِيَةَ",
+        "Ô Allah, c'est Toi qui as créé mon âme et c'est Toi qui la reprends. À Toi sa mort et sa vie. Si Tu la fais vivre, protège-la ; si Tu la fais mourir, pardonne-lui. Ô Allah, je Te demande la préservation.",
+        "Mouslim"),
+    doua("Préserve-moi de Ton châtiment",
+        "اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ",
+        "Ô Allah, préserve-moi de Ton châtiment le jour où Tu ressusciteras Tes serviteurs.",
+        "Abou Dawoud, at-Tirmidhî", 3, "Le Prophète ﷺ posait sa main droite sous sa joue en le disant."),
+    doua("En Ton nom je meurs et je vis",
+        "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا",
+        "C'est en Ton nom, ô Allah, que je meurs et que je vis.",
+        "al-Boukhârî"),
+    doua("Tasbîh avant de dormir",
+        "سُبْحَانَ اللَّهِ (٣٣)، الْحَمْدُ لِلَّهِ (٣٣)، اللَّهُ أَكْبَرُ (٣٤)",
+        "Gloire à Allah (33 fois), louange à Allah (33 fois), Allah est le plus grand (34 fois).",
+        "al-Boukhârî, Mouslim", 100, "Le Prophète ﷺ l'a conseillé à Fâtima et à Ali : c'est meilleur pour vous qu'un serviteur."),
+    doua("Louange pour la nourriture et l'abri",
+        "الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا، وَكَفَانَا، وَآوَانَا، فَكَمْ مِمَّنْ لَا كَافِيَ لَهُ وَلَا مُؤْوِيَ",
+        "Louange à Allah qui nous a nourris et abreuvés, qui nous a suffi et nous a donné un abri. Combien n'ont personne pour leur suffire ni pour les abriter !",
+        "Mouslim"),
+    {"t": "Sourates as-Sajda et al-Moulk", "ar": "", "fr": "Le Prophète ﷺ ne s'endormait pas avant d'avoir récité « Alif Lâm Mîm, Tanzîl » (as-Sajda) et « Tabâraka » (al-Moulk).", "n": 1, "src": "at-Tirmidhî", "note": "La sourate al-Moulk intercède pour celui qui la récite (at-Tirmidhî).", "sourate": 67, "sb": "Ouvrir la sourate al-Moulk"},
+    doua("Les dernières paroles avant de dormir",
+        "اللَّهُمَّ أَسْلَمْتُ نَفْسِي إِلَيْكَ، وَفَوَّضْتُ أَمْرِي إِلَيْكَ، وَوَجَّهْتُ وَجْهِي إِلَيْكَ، وَأَلْجَأْتُ ظَهْرِي إِلَيْكَ، رَغْبَةً وَرَهْبَةً إِلَيْكَ، لَا مَلْجَأَ وَلَا مَنْجَا مِنْكَ إِلَّا إِلَيْكَ، آمَنْتُ بِكِتَابِكَ الَّذِي أَنْزَلْتَ، وَبِنَبِيِّكَ الَّذِي أَرْسَلْتَ",
+        "Ô Allah, je Te soumets mon âme, je Te confie mes affaires, je tourne mon visage vers Toi et je m'appuie sur Toi, par désir de Toi et par crainte de Toi. Il n'y a de refuge ni de salut contre Toi qu'auprès de Toi. Je crois au Livre que Tu as révélé et au Prophète que Tu as envoyé.",
+        "al-Boukhârî, Mouslim", 1,
+        "Fais tes ablutions, couche-toi sur le côté droit, et que ce soient tes dernières paroles : si tu meurs cette nuit, tu meurs dans la fitra."),
+]
+
 DONNEES = {
     "matin": {"nom": "Matin", "info": "Entre le Fajr et le lever du soleil, ou dans la matinée.", "l": MATIN},
     "soir": {"nom": "Soir", "info": "Entre l'Asr et le Maghrib, ou après le Maghrib.", "l": SOIR},
     "enfants": {"nom": "Enfants", "info": "Pour protéger tes enfants et prier pour eux.", "l": ENFANTS},
+    "sommeil": {"nom": "Sommeil", "info": "Avant de dormir, une fois couché.", "l": SOMMEIL},
     "maison": {"nom": "Maison", "info": "Pour protéger la maison et ceux qui y vivent.", "l": MAISON},
 }
 
@@ -174,6 +212,13 @@ PHON = {
     "En entrant à la maison": "Bismillâhi walajnâ, wa bismillâhi kharajnâ, wa 'alâ rabbinâ tawakkalnâ.",
     "En sortant de la maison": "Bismillâh, tawakkaltou 'ala llâh, wa lâ hawla wa lâ qouwwata illâ billâh.",
     "Le soir, en fermant les portes": "Bismillâh.",
+    "En s'allongeant": "Bismika rabbî wada'tou janbî, wa bika arfa'ouh, fa-in amsakta nafsî farhamhâ, wa in arsaltahâ fahfadhhâ bimâ tahfadhou bihî 'ibâdaka s-sâlihîn.",
+    "Tu as créé mon âme": "Allâhoumma innaka khalaqta nafsî wa anta tawaffâhâ, laka mamâtouhâ wa mahyâhâ, in ahyaytahâ fahfadhhâ, wa in amattahâ faghfir lahâ. Allâhoumma innî as'alouka l-'âfiyah.",
+    "Préserve-moi de Ton châtiment": "Allâhoumma qinî 'adhâbaka yawma tab'athou 'ibâdak.",
+    "En Ton nom je meurs et je vis": "Bismika llâhoumma amoûtou wa ahyâ.",
+    "Tasbîh avant de dormir": "Soubhâna llâh (33 fois), al-hamdou lillâh (33 fois), Allâhou akbar (34 fois).",
+    "Louange pour la nourriture et l'abri": "Al-hamdou lillâhi lladhî at'amanâ wa saqânâ, wa kafânâ, wa âwânâ, fa-kam mimman lâ kâfiya lahoû wa lâ mou'wî.",
+    "Les dernières paroles avant de dormir": "Allâhoumma aslamtou nafsî ilayk, wa fawwadtou amrî ilayk, wa wajjahtou wajhî ilayk, wa alja'tou dhahrî ilayk, raghbatan wa rahbatan ilayk, lâ malja'a wa lâ manjâ minka illâ ilayk, âmantou bi-kitâbika lladhî anzalt, wa bi-nabiyyika lladhî arsalt.",
 }
 # Audio dans douas/ : enregistrements de la Citadelle du musulman (hisnmuslim.com, h*.mp3)
 # et versets récités par Mishary Alafasy (q*.mp3). Les enregistrements du matin et du soir
@@ -189,6 +234,10 @@ AUDIO = {
     "Prière sur le Prophète ﷺ": "h98", "Refuge par les paroles parfaites d'Allah": "h97",
     "Protéger ses enfants (le mauvais œil, le mal)": "h146",
     "En entrant à la maison": "h18", "En sortant de la maison": "h16",
+    "Sourate al-Ikhlâs|sommeil": ("h99", "Écouter les trois sourates"), "Ayat al-Kursi|sommeil": "h100",
+    "Les deux derniers versets d'al-Baqara|sommeil": "h101", "En s'allongeant": "h102", "Tu as créé mon âme": "h103",
+    "Préserve-moi de Ton châtiment": "h104", "En Ton nom je meurs et je vis": "h105", "Tasbîh avant de dormir": "h106",
+    "Louange pour la nourriture et l'abri": "h108", "Les dernières paroles avant de dormir": "h111",
 }
 for cat, d in DONNEES.items():
     d["l"] = [dict(x) for x in d["l"]]

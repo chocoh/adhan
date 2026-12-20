@@ -616,7 +616,7 @@ let dCat = null;
 const jourCle = () => new Date(Date.now()).toLocaleDateString("sv");
 function douas() {
   if (S.douas?.j !== jourCle()) { S.douas = { j: jourCle(), c: {} }; sauver(); }
-  if (!dCat) { const s = situation(), now = Date.now(); dCat = now >= s.t.dhuhr + 36e5 * 2 || now < s.t.fajr ? "soir" : "matin"; }
+  if (!dCat) { const s = situation(), now = Date.now(); dCat = now >= s.t.isha + 36e5 * 1.5 || now < s.t.fajr - 36e5 * 3 ? "sommeil" : now >= s.t.dhuhr + 36e5 * 2 || now < s.t.fajr ? "soir" : "matin"; }
   const cat = ADHKAR[dCat], c = S.douas.c[dCat] ||= {};
   $("dOnglets").innerHTML = Object.entries(ADHKAR).map(([k, x]) => `<button type="button" role="tab" data-cat="${k}" aria-selected="${k === dCat}">${x.nom}</button>`).join("");
   $("dInfo").textContent = cat.info;
@@ -626,7 +626,7 @@ function douas() {
   $("dListe").style.setProperty("--t", S.taille);
   $("dListe").innerHTML = cat.l.map((x, i) => {
     const n = Math.min(c[i] || 0, x.n), fait = n >= x.n;
-    return `<article class="dou${fait ? " fait" : ""}"><h3>${esc(x.t)}<small>${x.n > 1 ? `${x.n} fois` : "1 fois"}</small></h3>${x.ar ? `<p class="ar" lang="ar" dir="rtl">${esc(x.ar)}</p>` : ""}${x.ph && S.phon ? `<p class="ph" lang="ar-Latn">${esc(x.ph)}</p>` : ""}<p class="fr">${esc(x.fr)}</p><p class="src">${esc(x.src)}</p>${x.note ? `<p class="rem">${esc(x.note)}</p>` : ""}${x.au ? `<button type="button" class="ecouter" data-ecouter="${i}" data-txt="${esc(x.aut)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span>${esc(x.aut)}</span></button>` : ""}${x.sourate ? `<button type="button" class="lien" data-sourate-ouvre="${x.sourate}">Ouvrir la sourate al-Baqara</button>` : `<button type="button" class="compte" data-compte="${i}" aria-label="${esc(x.t)} : ${n} sur ${x.n}">${fait ? "✓ Fait" : x.n > 1 ? `${n} / ${x.n} · toucher pour compter` : "Marquer comme fait"}</button>`}</article>`;
+    return `<article class="dou${fait ? " fait" : ""}"><h3>${esc(x.t)}<small>${x.n > 1 ? `${x.n} fois` : "1 fois"}</small></h3>${x.ar ? `<p class="ar" lang="ar" dir="rtl">${esc(x.ar)}</p>` : ""}${x.ph && S.phon ? `<p class="ph" lang="ar-Latn">${esc(x.ph)}</p>` : ""}<p class="fr">${esc(x.fr)}</p><p class="src">${esc(x.src)}</p>${x.note ? `<p class="rem">${esc(x.note)}</p>` : ""}${x.au ? `<button type="button" class="ecouter" data-ecouter="${i}" data-txt="${esc(x.aut)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span>${esc(x.aut)}</span></button>` : ""}${x.sourate ? `<button type="button" class="lien" data-sourate-ouvre="${x.sourate}">${esc(x.sb)}</button>` : `<button type="button" class="compte" data-compte="${i}" aria-label="${esc(x.t)} : ${n} sur ${x.n}">${fait ? "✓ Fait" : x.n > 1 ? `${n} / ${x.n} · toucher pour compter` : "Marquer comme fait"}</button>`}</article>`;
   }).join("");
   majMini();
 }
