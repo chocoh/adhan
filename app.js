@@ -29,7 +29,7 @@ const VILLES = [
 const lieuDe = ([nom, lat, lng, tz]) => ({ nom, lat, lng, tz });
 
 // --- Réglages enregistrés sur l'appareil
-const defaut = { lieu: lieuDe(VILLES[0]), choisi: false, methode: "uoif", hanafi: false, ajust: {}, hAdj: 0, alertes: false, cloches: Object.fromEntries(PRIERES.map(p => [p, true])), volume: 80, veille: false, voix: "adhan-1", marque: null, taille: 1, sons: {}, derniere: 0 };
+const defaut = { lieu: lieuDe(VILLES[0]), choisi: false, methode: "uoif", hanafi: false, ajust: {}, hAdj: 0, alertes: false, cloches: Object.fromEntries(PRIERES.map(p => [p, true])), volume: 80, veille: false, voix: "adhan-1", marque: null, taille: 1, recitateur: "ar.alafasy", sons: {}, derniere: 0 };
 let S = { ...defaut };
 try { S = { ...defaut, ...JSON.parse(localStorage.getItem("adhan") || "{}") }; } catch {}
 const sauver = () => { try { localStorage.setItem("adhan", JSON.stringify(S)); } catch {} };
@@ -57,13 +57,23 @@ function situation(now) {
 }
 
 const CLOCHE = { true: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/>', false: '<path d="M6 16V11a6 6 0 0 1 9.5-4.9M18 11v5l1.5 2H8M10 21h4M4 4l16 16"/>' };
+const NUIT = { tiers: "Dernier tiers de la nuit" };
+const nomDe = k => NOMS[k] || NUIT[k];
+function nuit(j) {
+  const m = calc(j).maghrib, f = calc(plus(j, 1)).fajr, d = f - m;
+  return { milieu: m + d / 2, tiers: f - d / 3, fajr: f };
+}
 function dessinerListe(s) {
   const j = plus(s.j, decal), t = calc(j);
   $("jTitre").textContent = decal === 0 ? "Aujourd'hui" : decal === 1 ? "Demain" : decal === -1 ? "Hier" : jourTxt(j, { weekday: "long", day: "numeric", month: "long" });
   $("liste").innerHTML = Object.keys(NOMS).map(k => {
     const suiv = decal === s.suivante.jour && k === s.suivante.k, on = S.cloches[k];
     return `<li class="${suiv ? "suiv" : ""} ${k === "sunrise" ? "lever" : ""}"><span>${NOMS[k]}${k === "dhuhr" && semaine(j) === 5 ? "<small>Vendredi : Joumou'a à la mosquée</small>" : ""}</span><time>${heure(t[k])}</time>${k === "sunrise" ? "<i></i>" : `<button class="cloche" type="button" data-k="${k}" aria-pressed="${on}" aria-label="Adhan ${NOMS[k]}"><svg viewBox="0 0 24 24">${CLOCHE[on]}</svg></button>`}</li>`;
-  }).join("");
+  }).join("") + (() => {
+    // La nuit va du Maghrib de ce jour au Fajr du lendemain.
+    const n = nuit(j), on = !!S.cloches.tiers;
+    return `<li class="lever"><span>Milieu de la nuit</span><time>${heure(n.milieu)}</time><i></i></li><li class="nuit"><span>Dernier tiers de la nuit<small>Jusqu'au Fajr à ${heure(n.fajr)}</small></span><time>${heure(n.tiers)}</time><button class="cloche" type="button" data-k="tiers" aria-pressed="${on}" aria-label="Alerte du dernier tiers de la nuit"><svg viewBox="0 0 24 24">${CLOCHE[on]}</svg></button></li>`;
+  })();
   $("methodeInfo").textContent = METHODES[S.methode].nom;
 }
 
@@ -145,7 +155,8 @@ async function jouer(k) {
   arreter();
   const moi = demande, c = audio();
   let buf;
-  try {
+  if (k === "tiers") buf = await carillon();
+  else try {
     const f = (k === "fajr" && await enBase("readonly", s => s.get("fajr"))) || await enBase("readonly", s => s.get("adhan"));
     if (f) buf = await c.decodeAudioData(f);
   } catch (e) { console.warn("Son illisible, carillon utilisé", e); }
@@ -161,16 +172,21 @@ async function jouer(k) {
   source.onended = arreter; source.start();
 }
 function sonner(k, ms) {
+  voix.pause();
   jouer(k);
-  $("sNom").textContent = `${NOMS[k]}, il est ${heure(ms)}`;
+  $("sNom").textContent = `${nomDe(k)}, il est ${heure(ms)}`;
+  const titre = k === "tiers" ? "Le dernier tiers de la nuit commence" : `C'est l'heure de ${NOMS[k]}`;
   $("sonne").hidden = false;
-  if (bureau?.notification) bureau.notification.show({ body: `C'est l'heure de ${NOMS[k]} : ${heure(ms)}, ${S.lieu.nom}` }).catch(e => console.warn(e));
+  if (bureau?.notification) bureau.notification.show({ body: `${titre} : ${heure(ms)}, ${S.lieu.nom}` }).catch(e => console.warn(e));
   else if ("Notification" in window && Notification.permission === "granted")
-    navigator.serviceWorker?.ready.then(r => r.showNotification(`C'est l'heure de ${NOMS[k]}`, { body: `${heure(ms)}, ${S.lieu.nom}`, icon: "icon-192.png", tag: "adhan" })).catch(e => console.warn(e));
+    navigator.serviceWorker?.ready.then(r => r.showNotification(titre, { body: `${heure(ms)}, ${S.lieu.nom}`, icon: "icon-192.png", tag: "adhan" })).catch(e => console.warn(e));
 }
 // Fenêtre de 3 min : les minuteries sont ralenties quand l'onglet est en arrière-plan.
 function verifier(s, now) {
   if (!S.alertes) return;
+  // Dernier tiers de la nuit d'hier soir (il tombe après minuit).
+  const ti = nuit(plus(s.j, -1)).tiers;
+  if (ti <= now && now - ti < 18e4 && ti > S.derniere) { S.derniere = ti; sauver(); if (S.cloches.tiers) sonner("tiers", ti); }
   for (const t of [s.hier, s.t]) for (const k of PRIERES) {
     const ms = t[k];
     if (ms <= now && now - ms < 18e4 && ms > S.derniere) {
@@ -428,9 +444,10 @@ async function lire(n, verset) {
   html += ar.ayahs.map((v, i) => {
     let t = v.text.replace(/^\uFEFF/, "");
     if (bismi && i === 0) { const m = t.split(" "); if (sansMarques(m[0]) === "بسم") t = m.slice(4).join(" "); }
-    return `<div class="verset${S.marque?.s === n && S.marque?.a === i + 1 ? " marque" : ""}" id="v${i + 1}" data-v-num="${i + 1}" tabindex="0"><p class="ar" lang="ar" dir="rtl">${esc(t)} ﴿${arNum(i + 1)}﴾</p><p class="fr"><b>${i + 1}.</b>${esc(fr.ayahs[i].text)}</p></div>`;
+    return `<div class="verset${S.marque?.s === n && S.marque?.a === i + 1 ? " marque" : ""}" id="v${i + 1}" data-v-num="${i + 1}" tabindex="0"><p class="ar" lang="ar" dir="rtl">${esc(t)} ﴿${arNum(i + 1)}﴾</p><p class="fr">${ECOUTE ? `<button class="ecoute" type="button" data-ecoute="${i + 1}" aria-label="Écouter le verset ${i + 1}"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></button>` : ""}<b>${i + 1}.</b>${esc(fr.ayahs[i].text)}</p></div>`;
   }).join("");
   $("versets").innerHTML = html;
+  majLecteur();
   $("versets").style.setProperty("--t", S.taille);
   if (verset) {
     const aller = () => document.getElementById(`v${verset}`)?.scrollIntoView({ block: "start" });
@@ -446,6 +463,8 @@ const taille = d => { S.taille = Math.round(Math.max(0.8, Math.min(1.8, S.taille
 $("cMoins").onclick = () => taille(-0.1);
 $("cPlus").onclick = () => taille(0.1);
 $("versets").onclick = e => {
+  const ec = e.target.closest("[data-ecoute]");
+  if (ec) { reciter(ouverte, +ec.dataset.ecoute); return; }
   const v = e.target.closest(".verset"); if (!v) return;
   const a = +v.dataset.vNum;
   document.querySelector(".verset.marque")?.classList.remove("marque");
@@ -477,6 +496,65 @@ $("cTout").onclick = async () => {
   }
   b.disabled = false;
 };
+
+// --- Récitation audio, verset par verset (cdn.islamic.network, données AlQuran Cloud).
+// Bloquée dans l'app Claude (pas de média externe) : elle marche dans la version web.
+const ECOUTE = !ARTEFACT;
+const RECITATEURS = [
+  ["ar.alafasy", "Mishary Alafasy", 128], ["ar.husary", "Mahmoud Al-Hussary", 128], ["ar.minshawi", "Mohamed Al-Minshawi", 128],
+  ["ar.abdulsamad", "Abdel Basset Abdessamad", 64], ["ar.abdurrahmaansudais", "Abderrahmane As-Soudaïs", 64],
+  ["ar.saoodshuraym", "Saoud Ash-Shuraym", 64], ["ar.mahermuaiqly", "Maher Al-Muaiqly", 128], ["ar.shaatree", "Abou Bakr Ash-Shatri", 128],
+];
+const voix = new Audio(), suivant = new Audio();
+voix.preload = suivant.preload = "auto";
+let piste = null; // { s, a } ; a = 0 pour la basmala
+const recit = () => RECITATEURS.find(x => x[0] === S.recitateur) || RECITATEURS[0];
+const debut = s => sourates.slice(0, s - 1).reduce((t, x) => t + x.numberOfAyahs, 0);
+const urlVerset = (s, a) => { const [id, , b] = recit(); return `https://cdn.islamic.network/quran/audio/${b}/${id}/${a ? debut(s) + a : 1}.mp3`; };
+const apres = ({ s, a }) => a < sourates[s - 1].numberOfAyahs ? { s, a: a + 1 } : s < 114 ? { s: s + 1, a: s + 1 === 9 ? 1 : 0 } : null;
+async function reciter(s, a) {
+  sourates ||= await json(ARTEFACT ? "coran/sourates.json" : `${API}/surah`);
+  if (a === undefined) a = s === 1 || s === 9 ? 1 : 0;
+  piste = { s, a };
+  voix.src = urlVerset(s, a);
+  voix.play().catch(e => { console.warn(e); $("cAudioInfo").textContent = "La récitation n'a pas pu démarrer. Vérifie ta connexion."; });
+  const n = apres(piste); if (n) suivant.src = urlVerset(n.s, n.a);
+  if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: `${NOMS_FR[s - 1]}${a ? `, verset ${a}` : ""}`, artist: recit()[1], album: "Le Coran", artwork: [{ src: "icon-512.png", sizes: "512x512", type: "image/png" }] });
+  if (ouverte !== s && vue === "coran" && !$("cLecture").hidden) await lire(s);
+  majLecteur(true);
+}
+function majLecteur(suivre) {
+  const lit = !voix.paused && piste;
+  $("lecteur").hidden = !ECOUTE;
+  $("cIcone").setAttribute("d", lit ? "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" : "M8 5.5v13l11-6.5z");
+  $("cJouerTxt").textContent = lit ? "Pause" : piste?.s === ouverte ? "Reprendre" : "Écouter la sourate";
+  $("cAudioInfo").textContent = !ECOUTE ? "Pour écouter la récitation, ouvre la version web : chocoh.github.io/adhan" : piste && piste.s === ouverte ? `${recit()[1]} · ${piste.a ? `verset ${piste.a}` : "basmala"}${lit ? "" : " (en pause)"}` : "";
+  document.querySelector(".verset.lit")?.classList.remove("lit");
+  if (piste?.s !== ouverte) return;
+  const v = document.getElementById(piste.a ? `v${piste.a}` : "x");
+  const el = v || (piste.a === 0 ? document.querySelector(".bismi") : null);
+  if (!el) return;
+  if (v) v.classList.add("lit");
+  if (suivre && lit) el.scrollIntoView({ block: el.offsetHeight > innerHeight * 0.6 ? "start" : "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+voix.onended = () => { const n = piste && apres(piste); n ? reciter(n.s, n.a) : (piste = null, majLecteur()); };
+voix.onplay = voix.onpause = () => majLecteur();
+voix.onerror = () => { if (voix.src) $("cAudioInfo").textContent = "Ce verset n'a pas pu être chargé. Vérifie ta connexion."; };
+$("cJouer").onclick = () => {
+  if (!voix.paused) return voix.pause();
+  if (piste?.s === ouverte) return void voix.play().catch(e => console.warn(e));
+  reciter(ouverte);
+};
+$("recitateur").innerHTML = RECITATEURS.map(([id, nom]) => `<option value="${id}">${nom}</option>`).join("");
+$("recitateur").value = recit()[0];
+$("recitateur").onchange = e => { S.recitateur = e.target.value; sauver(); if (piste && !voix.paused) reciter(piste.s, piste.a); };
+if ("mediaSession" in navigator) {
+  const ms = navigator.mediaSession;
+  ms.setActionHandler("play", () => voix.play());
+  ms.setActionHandler("pause", () => voix.pause());
+  ms.setActionHandler("nexttrack", () => { const n = piste && apres(piste); if (n) reciter(n.s, n.a); });
+  ms.setActionHandler("previoustrack", () => { if (piste && piste.a > 1) reciter(piste.s, piste.a - 1); });
+}
 
 function aller(v) {
   vue = document.body.dataset.v = v;

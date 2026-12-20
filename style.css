@@ -34,6 +34,7 @@ main{padding:20px 20px calc(96px + env(safe-area-inset-bottom));max-width:620px;
 #liste li{display:grid;grid-template-columns:1fr auto 44px;align-items:center;gap:14px;padding:6px 6px 6px 14px;min-height:58px;border-radius:14px;font-size:19px}
 #liste li.suiv{background:var(--indigo);color:var(--sur)}
 #liste li.lever{color:var(--doux);font-size:17px}
+#liste li.nuit{font-size:17px;border-top:1px solid var(--trait);border-radius:0 0 14px 14px}#liste li.nuit small{color:var(--doux)}
 #liste time{font-weight:600}
 #liste small{display:block;font-size:14px}
 .cloche svg,nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
@@ -87,6 +88,12 @@ nav{position:fixed;inset:auto 0 0;display:grid;grid-template-columns:repeat(5,mi
 .verset .fr b{color:var(--indigo);margin-right:6px}
 .bismi{text-align:center}.bismi .ar{text-align:center}
 .verset.marque{background:var(--actif)}
+.verset.lit{background:var(--indigo);color:var(--sur)}.verset.lit .fr b{color:inherit}
+#lecteur{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}#lecteur select{flex:1 1 180px;width:auto}
+.jouer{display:flex;align-items:center;gap:8px;background:var(--indigo);color:var(--sur);padding:0 18px;font-weight:600;flex:1 1 180px;justify-content:center}
+.jouer svg,.ecoute svg{width:20px;height:20px;fill:currentColor}
+.ecoute{float:right;min-height:40px;width:40px;margin:-8px -4px 0 8px;display:grid;place-items:center;color:var(--indigo)}.verset.lit .ecoute{color:inherit}
+.cache{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .suite{display:flex;justify-content:space-between;gap:8px;margin-top:20px}.suite button{background:var(--actif);padding:0 14px;font-size:15px;font-weight:600}
 nav button{display:grid;justify-items:center;gap:2px;font-size:13px;color:var(--doux);padding:6px 0}
 nav button[aria-current]{color:var(--indigo);font-weight:600}
