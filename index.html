@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Adhan</title>
+<meta name="description" content="Horaires de prière, adhan, Qibla et calendrier hégirien.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12639c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="ciel" data-p="dhuhr">
+  <div class="haut">
+    <button id="lieu" type="button" aria-label="Changer de ville"></button>
+    <p id="dates"></p>
+  </div>
+  <div class="prochaine">
+    <h1 id="pNom">…</h1>
+    <p id="pHeure"></p>
+    <p id="pReste"></p>
+  </div>
+  <svg id="scene" viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+</header>
+
+<main>
+  <section id="v-prieres">
+    <div id="alerte" class="note" hidden></div>
+    <div class="jour">
+      <button id="jMoins" type="button" aria-label="Jour précédent">‹</button>
+      <h2 id="jTitre"></h2>
+      <button id="jPlus" type="button" aria-label="Jour suivant">›</button>
+    </div>
+    <ul id="liste"></ul>
+    <p id="methodeInfo" class="petit"></p>
+  </section>
+
+  <section id="v-qibla" hidden>
+    <h2 id="qTitre">Direction de la Qibla</h2>
+    <svg id="boussole" viewBox="-150 -150 300 300" role="img" aria-labelledby="qTexte"></svg>
+    <p id="qTexte" class="centre"></p>
+    <button id="qActiver" class="plein" type="button">Activer la boussole</button>
+    <p class="petit centre">Pose le téléphone à plat, loin du métal et des aimants.</p>
+  </section>
+
+  <section id="v-calendrier" hidden>
+    <div class="jour">
+      <button id="mMoins" type="button" aria-label="Mois précédent">‹</button>
+      <h2 id="mTitre"></h2>
+      <button id="mPlus" type="button" aria-label="Mois suivant">›</button>
+    </div>
+    <div id="grille"></div>
+    <h2>Prochaines dates</h2>
+    <ul id="fetes"></ul>
+    <p class="petit">Dates calculées (calendrier Umm al-Qura). L'observation de la lune peut les décaler d'un jour : tu peux corriger dans les réglages.</p>
+  </section>
+
+  <section id="v-reglages" hidden>
+    <h2>Lieu</h2>
+    <button id="geo" class="plein" type="button">Utiliser ma position</button>
+    <p id="geoInfo" class="petit" role="status"></p>
+    <label for="cherche">Ou cherche ta ville</label>
+    <input id="cherche" type="search" placeholder="Kindia, Lyon, Bamako…" autocomplete="off" enterkeyhint="search">
+    <ul id="resultats" aria-live="polite"></ul>
+    <label for="ville">Villes proposées</label>
+    <select id="ville"></select>
+
+    <h2>Calcul</h2>
+    <label for="methode">Méthode</label>
+    <select id="methode"></select>
+    <label for="asr">Asr</label>
+    <select id="asr">
+      <option value="0">Malikite, chaféite, hanbalite</option>
+      <option value="1">Hanafite (plus tard)</option>
+    </select>
+
+    <h2>Adhan</h2>
+    <button id="activer" class="plein" type="button">Activer les alertes</button>
+    <p id="etat" class="petit" role="status"></p>
+    <div class="son">
+      <span><b>Adhan</b><small id="nomAdhan"></small></span>
+      <button data-test="adhan" type="button">Écouter</button>
+      <label class="bouton">Choisir<input type="file" id="fAdhan" accept="audio/*"></label>
+    </div>
+    <div class="son">
+      <span><b>Adhan du Fajr</b><small id="nomFajr"></small></span>
+      <button data-test="fajr" type="button">Écouter</button>
+      <label class="bouton">Choisir<input type="file" id="fFajr" accept="audio/*"></label>
+    </div>
+    <label for="volume">Volume</label>
+    <input id="volume" type="range" min="0" max="100">
+    <label class="coche"><input id="veille" type="checkbox"> Garder l'écran allumé</label>
+    <p class="petit">L'adhan sonne tant que l'app reste ouverte. Si tu la fermes, le téléphone ne la réveille pas.</p>
+
+    <h2>Ajuster les minutes</h2>
+    <p class="petit">Pour coller aux horaires de ta mosquée.</p>
+    <div id="ajust"></div>
+    <div class="pas"><span>Date hégirienne</span><button data-h="-1" type="button" aria-label="Un jour de moins">−</button><output id="hAdj"></output><button data-h="1" type="button" aria-label="Un jour de plus">+</button></div>
+  </section>
+</main>
+
+<nav aria-label="Navigation">
+  <button data-v="prieres" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>Prières</button>
+  <button data-v="qibla" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Qibla</button>
+  <button data-v="calendrier" type="button"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Calendrier</button>
+  <button data-v="reglages" type="button"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Réglages</button>
+</nav>
+
+<div id="sonne" role="alertdialog" aria-labelledby="sNom" hidden>
+  <p id="sNom"></p>
+  <button id="stop" type="button">Arrêter</button>
+</div>
+
+<script src="calc.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
