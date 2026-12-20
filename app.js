@@ -26,7 +26,7 @@ const VILLES = [
 const lieuDe = ([nom, lat, lng, tz]) => ({ nom, lat, lng, tz });
 
 // --- Réglages enregistrés sur l'appareil
-const defaut = { lieu: lieuDe(VILLES[0]), choisi: false, methode: "uoif", hanafi: false, ajust: {}, hAdj: 0, alertes: false, cloches: Object.fromEntries(PRIERES.map(p => [p, true])), volume: 80, veille: false, voix: "adhan-1", sons: {}, derniere: 0 };
+const defaut = { lieu: lieuDe(VILLES[0]), choisi: false, methode: "uoif", hanafi: false, ajust: {}, hAdj: 0, alertes: false, cloches: Object.fromEntries(PRIERES.map(p => [p, true])), volume: 80, veille: false, voix: "adhan-1", marque: null, taille: 1, sons: {}, derniere: 0 };
 let S = { ...defaut };
 try { S = { ...defaut, ...JSON.parse(localStorage.getItem("adhan") || "{}") }; } catch {}
 const sauver = () => { try { localStorage.setItem("adhan", JSON.stringify(S)); } catch {} };
@@ -341,6 +341,112 @@ document.addEventListener("click", e => {
   if (d.retirer) { const k = d.retirer; enBase("readwrite", s => s.delete(k)).catch(e => console.warn(e)); const sons = { ...S.sons }; delete sons[k]; S.sons = sons; sauver(); etatAlertes(); }
   if (d.test) { $("sNom").textContent = "Écoute de l'adhan"; jouer(d.test); $("sonne").hidden = false; }
 });
+// --- Coran : texte arabe (Tanzil, uthmani) + traduction de Hamidullah, via AlQuran Cloud.
+const API = "https://api.alquran.cloud/v1";
+const NOMS_FR = ["L'ouverture","La vache","La famille d'Imran","Les femmes","La table servie","Les bestiaux","Al-A'râf","Le butin","Le repentir","Jonas","Hûd","Joseph","Le tonnerre","Abraham","Al-Hijr","Les abeilles","Le voyage nocturne","La caverne","Marie","Tâ-Hâ","Les prophètes","Le pèlerinage","Les croyants","La lumière","Le discernement","Les poètes","Les fourmis","Le récit","L'araignée","Les Romains","Luqmân","La prosternation","Les coalisés","Saba","Le Créateur","Yâ-Sîn","Les rangés","Sâd","Les groupes","Le Pardonneur","Les versets détaillés","La consultation","L'ornement","La fumée","L'agenouillée","Al-Ahqâf","Muhammad","La victoire éclatante","Les appartements","Qâf","Qui éparpillent","At-Tûr","L'étoile","La lune","Le Tout Miséricordieux","L'événement","Le fer","La discussion","L'exode","L'éprouvée","Le rang","Le vendredi","Les hypocrites","La grande perte","Le divorce","L'interdiction","La royauté","La plume","Celle qui montre la vérité","Les voies d'ascension","Noé","Les djinns","L'enveloppé","Le revêtu d'un manteau","La résurrection","L'homme","Les envoyés","La nouvelle","Les anges qui arrachent les âmes","Il s'est renfrogné","L'obscurcissement","La rupture","Les fraudeurs","La déchirure","Les constellations","L'astre nocturne","Le Très-Haut","L'enveloppante","L'aube","La cité","Le soleil","La nuit","Le jour montant","Le réconfort","Le figuier","L'adhérence","La destinée","La preuve","La secousse","Les coursiers","Le fracas","La course aux richesses","Le temps","Les calomniateurs","L'éléphant","Quraych","L'ustensile","L'abondance","Les infidèles","Le secours","Les fibres","Le monothéisme pur","L'aube naissante","Les hommes"];
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const urlSourate = n => `${API}/surah/${n}/editions/quran-uthmani,fr.hamidullah`;
+async function json(url) {
+  const c = await caches.open("coran-1");
+  let r = await c.match(url);
+  if (!r) {
+    r = await fetch(url);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    await c.put(url, r.clone());
+  }
+  const d = await r.json();
+  if (d.code !== 200) throw new Error("Réponse inattendue");
+  return d.data;
+}
+let sourates = null, ouverte = 0;
+const arNum = n => n.toLocaleString("ar-EG");
+const sansMarques = t => t.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\uFEFF]/g, "");
+async function hors() {
+  const c = await caches.open("coran-1"), k = new Set((await c.keys()).map(r => r.url));
+  return new Set(Array.from({ length: 114 }, (_, i) => i + 1).filter(n => k.has(urlSourate(n))));
+}
+async function coranListe() {
+  $("cLecture").hidden = true; $("cListe").hidden = false;
+  try { sourates ||= await json(`${API}/surah`); }
+  catch { $("sourates").innerHTML = `<li class="petit">La liste des sourates n'a pas pu être chargée. Vérifie ta connexion.</li>`; return; }
+  const dispo = await hors();
+  const norm = t => sansMarques(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9\u0621-\u064A\u0671]/g, "").replace(/aa/g, "a").replace(/ee|ii/g, "i").replace(/oo|ou/g, "u");
+  const q = norm($("cCherche").value.trim());
+  $("sourates").innerHTML = sourates.filter(s => !q || String(s.number) === q || norm(NOMS_FR[s.number - 1]).includes(q) || norm(s.englishName).includes(q) || norm(s.name).includes(q)).map(s => `<li><button type="button" data-sourate="${s.number}"><span class="num">${s.number}</span><span>${esc(NOMS_FR[s.number - 1])}<small>${esc(s.englishName)} · ${s.numberOfAyahs} versets · ${s.revelationType === "Meccan" ? "mecquoise" : "médinoise"}${dispo.has(s.number) ? ' · <span class="lu">hors connexion</span>' : ""}</small></span><span class="ar" lang="ar">${esc(s.name.replace(/^سُورَةُ\s*/, ""))}</span></button></li>`).join("") || `<li class="petit">Aucune sourate trouvée.</li>`;
+  $("cEtat").textContent = dispo.size === 114 ? "Tout le Coran est disponible sans internet." : `${dispo.size} sourate${dispo.size > 1 ? "s" : ""} sur 114 disponible${dispo.size > 1 ? "s" : ""} sans internet.`;
+  $("cTout").hidden = dispo.size === 114;
+  const m = S.marque, a = $("cReprendre");
+  a.hidden = !m; a.replaceChildren();
+  if (m) { const p = document.createElement("p"), b = document.createElement("button"); p.textContent = `Ton marque-page : ${NOMS_FR[m.s - 1]}, verset ${m.a}.`; b.type = "button"; b.textContent = "Reprendre la lecture"; b.onclick = () => lire(m.s, m.a); a.append(p, b); }
+}
+async function lire(n, verset) {
+  ouverte = n;
+  $("cListe").hidden = true; $("cLecture").hidden = false;
+  $("cTitre").textContent = `${n}. ${NOMS_FR[n - 1]}`;
+  $("cInfo").textContent = "Chargement…"; $("versets").replaceChildren();
+  $("cPrec").hidden = n === 1; $("cSuiv").hidden = n === 114;
+  (matchMedia("(min-width:860px)").matches ? document.querySelector("main") : window).scrollTo(0, 0);
+  let d;
+  try { d = await json(urlSourate(n)); }
+  catch { if (ouverte === n) $("cInfo").textContent = "Cette sourate n'a pas pu être chargée. Vérifie ta connexion, ou télécharge tout le Coran quand tu es en ligne."; return; }
+  if (ouverte !== n) return;
+  const [ar, fr] = d;
+  $("cInfo").textContent = `${ar.numberOfAyahs} versets · ${ar.revelationType === "Meccan" ? "mecquoise" : "médinoise"}`;
+  const bismi = n !== 1 && n !== 9;
+  let html = bismi ? `<div class="bismi"><p class="ar" lang="ar" dir="rtl">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p><p class="fr">Au nom d'Allah, le Tout Miséricordieux, le Très Miséricordieux.</p></div>` : "";
+  html += ar.ayahs.map((v, i) => {
+    let t = v.text.replace(/^\uFEFF/, "");
+    if (bismi && i === 0) { const m = t.split(" "); if (sansMarques(m[0]) === "بسم") t = m.slice(4).join(" "); }
+    return `<div class="verset${S.marque?.s === n && S.marque?.a === i + 1 ? " marque" : ""}" id="v${i + 1}" data-v-num="${i + 1}" tabindex="0"><p class="ar" lang="ar" dir="rtl">${esc(t)} ﴿${arNum(i + 1)}﴾</p><p class="fr"><b>${i + 1}.</b>${esc(fr.ayahs[i].text)}</p></div>`;
+  }).join("");
+  $("versets").innerHTML = html;
+  $("versets").style.setProperty("--t", S.taille);
+  if (verset) {
+    const aller = () => document.getElementById(`v${verset}`)?.scrollIntoView({ block: "start" });
+    aller(); await document.fonts.ready; if (ouverte === n) aller();
+  }
+}
+$("sourates").onclick = e => { const b = e.target.closest("[data-sourate]"); if (b) lire(+b.dataset.sourate); };
+$("cCherche").oninput = () => coranListe();
+$("cRetour").onclick = () => coranListe();
+$("cPrec").onclick = () => lire(ouverte - 1);
+$("cSuiv").onclick = () => lire(ouverte + 1);
+const taille = d => { S.taille = Math.round(Math.max(0.8, Math.min(1.8, S.taille + d)) * 10) / 10; sauver(); $("versets").style.setProperty("--t", S.taille); };
+$("cMoins").onclick = () => taille(-0.1);
+$("cPlus").onclick = () => taille(0.1);
+$("versets").onclick = e => {
+  const v = e.target.closest(".verset"); if (!v) return;
+  const a = +v.dataset.vNum;
+  document.querySelector(".verset.marque")?.classList.remove("marque");
+  if (S.marque?.s === ouverte && S.marque?.a === a) S.marque = null;
+  else { S.marque = { s: ouverte, a }; v.classList.add("marque"); }
+  sauver();
+};
+$("cTout").onclick = async () => {
+  const b = $("cTout"), e = $("cEtat"); b.disabled = true;
+  try {
+    const ed = [];
+    for (const [nom, id] of [["du texte arabe", "quran-uthmani"], ["de la traduction", "fr.hamidullah"]]) {
+      e.textContent = `Téléchargement ${nom} (${ed.length + 1} sur 2)…`;
+      const r = await fetch(`${API}/quran/${id}`);
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      ed.push((await r.json()).data.surahs);
+    }
+    e.textContent = "Enregistrement sur l'appareil…";
+    const c = await caches.open("coran-1");
+    for (let n = 1; n <= 114; n++) {
+      const d = ed.map(l => ({ ...l[n - 1], numberOfAyahs: l[n - 1].ayahs.length }));
+      await c.put(urlSourate(n), new Response(JSON.stringify({ code: 200, data: d }), { headers: { "Content-Type": "application/json" } }));
+    }
+    await coranListe();
+  } catch (x) {
+    console.warn(x);
+    await coranListe();
+    e.textContent = "Le téléchargement n'a pas abouti. Réessaie avec une bonne connexion.";
+  }
+  b.disabled = false;
+};
+
 function aller(v) {
   vue = document.body.dataset.v = v;
   for (const x of document.querySelectorAll("main>section")) x.hidden = x.id !== `v-${v}`;
@@ -349,6 +455,7 @@ function aller(v) {
   if (v === "calendrier") { debutMois = null; calendrier(); }
   if (v === "qibla") dessinerQibla();
   if (v === "reglages") reglages();
+  if (v === "coran") coranListe();
 }
 $("lieu").onclick = () => aller("reglages");
 $("jMoins").onclick = () => { decal--; rafraichir(); };

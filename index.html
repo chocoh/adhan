@@ -11,6 +11,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -57,6 +59,33 @@
     <h2>Prochaines dates</h2>
     <ul id="fetes"></ul>
     <p class="petit">Dates calculées (calendrier Umm al-Qura). L'observation de la lune peut les décaler d'un jour : tu peux corriger dans les réglages.</p>
+  </section>
+
+  <section id="v-coran" hidden>
+    <div id="cListe">
+      <h2>Le Coran</h2>
+      <div id="cReprendre" class="note" hidden></div>
+      <label for="cCherche">Chercher une sourate</label>
+      <input id="cCherche" type="search" placeholder="Nom ou numéro : vache, 36, Yâ-Sîn…" autocomplete="off">
+      <ul id="sourates"><li class="petit">Chargement de la liste…</li></ul>
+      <button id="cTout" class="plein" type="button">Télécharger tout le Coran pour le lire sans internet</button>
+      <p id="cEtat" class="petit" role="status"></p>
+      <p class="petit">Texte arabe : Tanzil, graphie uthmanie. Traduction française : Muhammad Hamidullah. Données fournies par AlQuran Cloud.</p>
+    </div>
+    <div id="cLecture" hidden>
+      <div class="barre">
+        <button id="cRetour" type="button" aria-label="Retour à la liste des sourates">‹</button>
+        <h2 id="cTitre"></h2>
+        <button id="cMoins" type="button" aria-label="Texte plus petit">A−</button>
+        <button id="cPlus" type="button" aria-label="Texte plus grand">A+</button>
+      </div>
+      <p id="cInfo" class="petit centre"></p>
+      <div id="versets"></div>
+      <div class="suite">
+        <button id="cPrec" type="button">‹ Sourate précédente</button>
+        <button id="cSuiv" type="button">Sourate suivante ›</button>
+      </div>
+    </div>
   </section>
 
   <section id="v-reglages" hidden>
@@ -116,6 +145,7 @@
   <button data-v="prieres" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>Prières</button>
   <button data-v="qibla" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Qibla</button>
   <button data-v="calendrier" type="button"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Calendrier</button>
+  <button data-v="coran" type="button"><svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13"/></svg>Coran</button>
   <button data-v="reglages" type="button"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Réglages</button>
 </nav>
 

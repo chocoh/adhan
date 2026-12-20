@@ -71,7 +71,23 @@ input[type=range]{width:100%;height:44px;accent-color:var(--indigo)}
 .bouton:focus-within{outline:3px solid var(--argile)}
 .pas button{width:44px;padding:0;font-size:20px}.pas output{width:3.4em;text-align:center}
 
-nav{position:fixed;inset:auto 0 0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg);border-top:1px solid var(--trait);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:2}
+nav{position:fixed;inset:auto 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--trait);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:2}
+#sourates{margin:10px 0 4px}
+#sourates button{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;text-align:start;padding:8px 6px;border-bottom:1px solid var(--trait);border-radius:0}
+#sourates .num{width:2.2em;height:2.2em;display:grid;place-items:center;border-radius:50%;background:var(--actif);font-size:14px;font-weight:600}
+#sourates small{display:block;font-size:14px;color:var(--doux)}
+#sourates .ar,.bismi .ar{font-family:"Amiri Quran",Amiri,"Geeza Pro","Noto Naskh Arabic",serif}
+#sourates .ar{font-size:22px;direction:rtl}
+#sourates .lu{color:var(--argile)}
+.barre{display:flex;align-items:center;gap:6px;margin-bottom:4px}.barre h2{flex:1;text-align:center}
+.barre button{min-width:44px;background:var(--actif);font-weight:600;font-size:15px;padding:0 8px}#cRetour{font-size:28px;background:none}
+.verset,.bismi{padding:18px 6px;border-bottom:1px solid var(--trait);border-radius:8px;scroll-margin:16px}
+.verset .ar,.bismi .ar{font:calc(var(--t,1)*28px)/2.15 "Amiri Quran",Amiri,"Geeza Pro","Noto Naskh Arabic",serif;direction:rtl;text-align:right;margin:0 0 10px}
+.verset .fr,.bismi .fr{font-size:calc(var(--t,1)*17px);margin:0}
+.verset .fr b{color:var(--indigo);margin-right:6px}
+.bismi{text-align:center}.bismi .ar{text-align:center}
+.verset.marque{background:var(--actif)}
+.suite{display:flex;justify-content:space-between;gap:8px;margin-top:20px}.suite button{background:var(--actif);padding:0 14px;font-size:15px;font-weight:600}
 nav button{display:grid;justify-items:center;gap:2px;font-size:13px;color:var(--doux);padding:6px 0}
 nav button[aria-current]{color:var(--indigo);font-weight:600}
 #sonne{position:fixed;inset:auto 16px calc(88px + env(safe-area-inset-bottom));z-index:3;max-width:480px;margin:auto;background:#2b2a75;color:#fff;border-radius:18px;padding:16px 16px 16px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;font-weight:600;box-shadow:0 10px 30px #0005}
