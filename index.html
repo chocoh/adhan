@@ -64,6 +64,15 @@
     <p class="petit">Dates calculées (calendrier Umm al-Qura). L'observation de la lune peut les décaler d'un jour : tu peux corriger dans les réglages.</p>
   </section>
 
+  <section id="v-douas" hidden>
+    <h2>Invocations</h2>
+    <div id="dOnglets" class="onglets" role="tablist" aria-label="Catégories"></div>
+    <p id="dInfo" class="petit"></p>
+    <p id="dProgres" class="petit" role="status"></p>
+    <div id="dListe"></div>
+    <p class="petit centre">Textes tirés du Coran et de la Sounna (al-Boukhârî, Mouslim, Abou Dawoud, at-Tirmidhî, an-Nasâ'î…), d'après la Citadelle du musulman. Traduction des versets : M. Hamidullah.</p>
+  </section>
+
   <section id="v-coran" hidden>
     <div id="cListe">
       <h2>Le Coran</h2>
@@ -87,6 +96,12 @@
         <button id="cJouer" class="jouer" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="cIcone" d="M8 5.5v13l11-6.5z"/></svg><span id="cJouerTxt">Écouter la sourate</span></button>
         <label for="recitateur" class="cache">Récitateur</label>
         <select id="recitateur"></select>
+        <label for="cMode" class="cache">Langue de lecture</label>
+        <select id="cMode">
+          <option value="arfr">Arabe puis français</option>
+          <option value="ar">Arabe seulement</option>
+          <option value="fr">Français seulement</option>
+        </select>
       </div>
       <p id="cAudioInfo" class="petit centre" role="status"></p>
       <div id="versets"></div>
@@ -164,6 +179,7 @@
   <button data-v="qibla" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Qibla</button>
   <button data-v="calendrier" type="button"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Calendrier</button>
   <button data-v="coran" type="button"><svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13"/></svg>Coran</button>
+  <button data-v="douas" type="button"><svg viewBox="0 0 24 24"><path d="M12 21c-4.5-3-8-6.2-8-10.2A4.3 4.3 0 0 1 12 8a4.3 4.3 0 0 1 8 2.8c0 4-3.5 7.2-8 10.2z"/></svg>Douas</button>
   <button data-v="reglages" type="button"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Réglages</button>
 </nav>
 
@@ -173,6 +189,7 @@
 </div>
 
 <script src="calc.js"></script>
+<script src="adhkar.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

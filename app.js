@@ -29,7 +29,7 @@ const VILLES = [
 const lieuDe = ([nom, lat, lng, tz]) => ({ nom, lat, lng, tz });
 
 // --- Réglages enregistrés sur l'appareil
-const defaut = { lieu: lieuDe(VILLES[0]), choisi: false, methode: "uoif", hanafi: false, ajust: {}, hAdj: 0, alertes: false, cloches: Object.fromEntries(PRIERES.map(p => [p, true])), volume: 80, veille: false, voix: "adhan-1", marque: null, taille: 1, recitateur: "ar.alafasy", suhoor: 45, sons: {}, derniere: 0 };
+const defaut = { lieu: lieuDe(VILLES[0]), choisi: false, methode: "uoif", hanafi: false, ajust: {}, hAdj: 0, alertes: false, cloches: Object.fromEntries(PRIERES.map(p => [p, true])), volume: 80, veille: false, voix: "adhan-1", marque: null, taille: 1, recitateur: "ar.alafasy", cMode: "arfr", suhoor: 45, sons: {}, derniere: 0 };
 let S = { ...defaut };
 try { S = { ...defaut, ...JSON.parse(localStorage.getItem("adhan") || "{}") }; } catch {}
 const sauver = () => { try { localStorage.setItem("adhan", JSON.stringify(S)); } catch {} };
@@ -516,16 +516,21 @@ voix.preload = suivant.preload = "auto";
 let piste = null; // { s, a } ; a = 0 pour la basmala
 const recit = () => RECITATEURS.find(x => x[0] === S.recitateur) || RECITATEURS[0];
 const debut = s => sourates.slice(0, s - 1).reduce((t, x) => t + x.numberOfAyahs, 0);
-const urlVerset = (s, a) => { const [id, , b] = recit(); return `https://cdn.islamic.network/quran/audio/${b}/${id}/${a ? debut(s) + a : 1}.mp3`; };
-const apres = ({ s, a }) => a < sourates[s - 1].numberOfAyahs ? { s, a: a + 1 } : s < 114 ? { s: s + 1, a: s + 1 === 9 ? 1 : 0 } : null;
-async function reciter(s, a) {
+// Mode : "ar" (arabe seul), "arfr" (arabe puis traduction), "fr" (traduction seule, lue par Youssouf Leclerc).
+const urlVerset = (s, a, l) => { const [id, , b] = l === "fr" ? ["fr.leclerc", "", 128] : recit(); return `https://cdn.islamic.network/quran/audio/${b}/${id}/${a ? debut(s) + a : 1}.mp3`; };
+const langue1 = () => S.cMode === "fr" ? "fr" : "ar";
+const apres = ({ s, a, l }) => {
+  if (l === "ar" && S.cMode === "arfr") return { s, a, l: "fr" };
+  return a < sourates[s - 1].numberOfAyahs ? { s, a: a + 1, l: langue1() } : s < 114 ? { s: s + 1, a: s + 1 === 9 ? 1 : 0, l: langue1() } : null;
+};
+async function reciter(s, a, l = langue1()) {
   sourates ||= await json(ARTEFACT ? "coran/sourates.json" : `${API}/surah`);
   if (a === undefined) a = s === 1 || s === 9 ? 1 : 0;
-  piste = { s, a };
-  voix.src = urlVerset(s, a);
+  piste = { s, a, l };
+  voix.src = urlVerset(s, a, l);
   voix.play().catch(e => { console.warn(e); $("cAudioInfo").textContent = "La récitation n'a pas pu démarrer. Vérifie ta connexion."; });
-  const n = apres(piste); if (n) suivant.src = urlVerset(n.s, n.a);
-  if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: `${NOMS_FR[s - 1]}${a ? `, verset ${a}` : ""}`, artist: recit()[1], album: "Le Coran", artwork: [{ src: "icon-512.png", sizes: "512x512", type: "image/png" }] });
+  const n = apres(piste); if (n) suivant.src = urlVerset(n.s, n.a, n.l);
+  if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: `${NOMS_FR[s - 1]}${a ? `, verset ${a}` : ""}`, artist: l === "fr" ? "Traduction : Youssouf Leclerc" : recit()[1], album: "Le Coran", artwork: [{ src: "icon-512.png", sizes: "512x512", type: "image/png" }] });
   if (ouverte !== s && vue === "coran" && !$("cLecture").hidden) await lire(s);
   majLecteur(true);
 }
@@ -534,7 +539,7 @@ function majLecteur(suivre) {
   $("lecteur").hidden = !ECOUTE;
   $("cIcone").setAttribute("d", lit ? "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" : "M8 5.5v13l11-6.5z");
   $("cJouerTxt").textContent = lit ? "Pause" : piste?.s === ouverte ? "Reprendre" : "Écouter la sourate";
-  $("cAudioInfo").textContent = !ECOUTE ? "Pour écouter la récitation, ouvre la version web : chocoh.github.io/adhan" : piste && piste.s === ouverte ? `${recit()[1]} · ${piste.a ? `verset ${piste.a}` : "basmala"}${lit ? "" : " (en pause)"}` : "";
+  $("cAudioInfo").textContent = !ECOUTE ? "Pour écouter la récitation, ouvre la version web : chocoh.github.io/adhan" : piste && piste.s === ouverte ? `${piste.l === "fr" ? "Traduction (Youssouf Leclerc)" : recit()[1]} · ${piste.a ? `verset ${piste.a}` : "basmala"}${lit ? "" : " (en pause)"}` : "";
   document.querySelector(".verset.lit")?.classList.remove("lit");
   if (piste?.s !== ouverte) return;
   const v = document.getElementById(piste.a ? `v${piste.a}` : "x");
@@ -543,7 +548,7 @@ function majLecteur(suivre) {
   if (v) v.classList.add("lit");
   if (suivre && lit) el.scrollIntoView({ block: el.offsetHeight > innerHeight * 0.6 ? "start" : "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 }
-voix.onended = () => { const n = piste && apres(piste); n ? reciter(n.s, n.a) : (piste = null, majLecteur()); };
+voix.onended = () => { const n = piste && apres(piste); n ? reciter(n.s, n.a, n.l) : (piste = null, majLecteur()); };
 voix.onplay = voix.onpause = () => majLecteur();
 voix.onerror = () => { if (voix.src) $("cAudioInfo").textContent = "Ce verset n'a pas pu être chargé. Vérifie ta connexion."; };
 $("cJouer").onclick = () => {
@@ -553,14 +558,50 @@ $("cJouer").onclick = () => {
 };
 $("recitateur").innerHTML = RECITATEURS.map(([id, nom]) => `<option value="${id}">${nom}</option>`).join("");
 $("recitateur").value = recit()[0];
+$("cMode").value = S.cMode;
+$("cMode").onchange = e => { S.cMode = e.target.value; sauver(); if (piste && !voix.paused) reciter(piste.s, piste.a); };
 $("recitateur").onchange = e => { S.recitateur = e.target.value; sauver(); if (piste && !voix.paused) reciter(piste.s, piste.a); };
 if ("mediaSession" in navigator) {
   const ms = navigator.mediaSession;
   ms.setActionHandler("play", () => voix.play());
   ms.setActionHandler("pause", () => voix.pause());
-  ms.setActionHandler("nexttrack", () => { const n = piste && apres(piste); if (n) reciter(n.s, n.a); });
+  ms.setActionHandler("nexttrack", () => { const n = piste && apres({ ...piste, l: "fr" }); if (n) reciter(n.s, n.a); });
   ms.setActionHandler("previoustrack", () => { if (piste && piste.a > 1) reciter(piste.s, piste.a - 1); });
 }
+
+// --- Invocations (adhkar.js) : compteur par jour et par catégorie.
+let dCat = null;
+const jourCle = () => new Date(Date.now()).toLocaleDateString("sv");
+function douas() {
+  if (S.douas?.j !== jourCle()) { S.douas = { j: jourCle(), c: {} }; sauver(); }
+  if (!dCat) { const s = situation(), now = Date.now(); dCat = now >= s.t.dhuhr + 36e5 * 2 || now < s.t.fajr ? "soir" : "matin"; }
+  const cat = ADHKAR[dCat], c = S.douas.c[dCat] ||= {};
+  $("dOnglets").innerHTML = Object.entries(ADHKAR).map(([k, x]) => `<button type="button" role="tab" data-cat="${k}" aria-selected="${k === dCat}">${x.nom}</button>`).join("");
+  $("dInfo").textContent = cat.info;
+  const faites = cat.l.filter((x, i) => (c[i] || 0) >= x.n).length;
+  $("dProgres").innerHTML = `${faites} sur ${cat.l.length} faites aujourd'hui${faites ? ` · <button type="button" id="dZero" class="lien-txt">Recommencer</button>` : ""}`;
+  $("dListe").style.setProperty("--t", S.taille);
+  $("dListe").innerHTML = cat.l.map((x, i) => {
+    const n = Math.min(c[i] || 0, x.n), fait = n >= x.n;
+    return `<article class="dou${fait ? " fait" : ""}"><h3>${esc(x.t)}<small>${x.n > 1 ? `${x.n} fois` : "1 fois"}</small></h3>${x.ar ? `<p class="ar" lang="ar" dir="rtl">${esc(x.ar)}</p>` : ""}<p class="fr">${esc(x.fr)}</p><p class="src">${esc(x.src)}</p>${x.note ? `<p class="rem">${esc(x.note)}</p>` : ""}${x.sourate ? `<button type="button" class="lien" data-sourate-ouvre="${x.sourate}">Ouvrir la sourate al-Baqara</button>` : `<button type="button" class="compte" data-compte="${i}" aria-label="${esc(x.t)} : ${n} sur ${x.n}">${fait ? "✓ Fait" : x.n > 1 ? `${n} / ${x.n} · toucher pour compter` : "Marquer comme fait"}</button>`}</article>`;
+  }).join("");
+}
+$("v-douas").onclick = e => {
+  const o = e.target.closest("[data-cat]");
+  if (o) { dCat = o.dataset.cat; douas(); scrollTo(0, 0); return; }
+  if (e.target.id === "dZero") { S.douas.c[dCat] = {}; sauver(); douas(); return; }
+  const so = e.target.closest("[data-sourate-ouvre]");
+  if (so) { aller("coran"); lire(+so.dataset.sourateOuvre); return; }
+  const b = e.target.closest("[data-compte]"); if (!b) return;
+  const i = +b.dataset.compte, x = ADHKAR[dCat].l[i], c = S.douas.c[dCat];
+  c[i] = (c[i] || 0) >= x.n ? 0 : (c[i] || 0) + 1; sauver();
+  if (c[i] === x.n) navigator.vibrate?.(30);
+  const y = b.getBoundingClientRect().top;
+  douas();
+  const nb = document.querySelector(`[data-compte="${i}"]`); nb.focus({ preventScroll: true });
+  if (c[i] === x.n) { const suiv = document.querySelector(`[data-compte="${i + 1}"]`)?.closest(".dou"); if (suiv) suiv.scrollIntoView({ block: "start", behavior: "smooth" }); }
+  else scrollBy(0, nb.getBoundingClientRect().top - y);
+};
 
 function aller(v) {
   vue = document.body.dataset.v = v;
@@ -571,6 +612,7 @@ function aller(v) {
   if (v === "qibla") dessinerQibla();
   if (v === "reglages") reglages();
   if (v === "coran") coranListe();
+  if (v === "douas") douas();
 }
 $("lieu").onclick = () => aller("reglages");
 $("jMoins").onclick = () => { decal--; rafraichir(); };
