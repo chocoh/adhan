@@ -1,5 +1,8 @@
 {
 const $ = id => document.getElementById(id);
+// Dans Claude (artifact) : pas d'accès réseau externe ni de position, données intégrées.
+const ARTEFACT = typeof window.claude?.use === "function";
+let bureau = null, notifBureau = "absent", barre = "";
 const { METHODES, horaires, qibla, hijri, plus, dateA } = Calc;
 const NOMS = { fajr: "Fajr", sunrise: "Lever du soleil", dhuhr: "Dhuhr", asr: "Asr", maghrib: "Maghrib", isha: "Isha" };
 const PRIERES = ["fajr", "dhuhr", "asr", "maghrib", "isha"];
@@ -147,7 +150,7 @@ async function jouer(k) {
     if (f) buf = await c.decodeAudioData(f);
   } catch (e) { console.warn("Son illisible, carillon utilisé", e); }
   if (!buf && S.voix !== "carillon") {
-    try { buf = await c.decodeAudioData(await (await fetch(`sons/${S.voix}.m4a`)).arrayBuffer()); }
+    try { buf = await c.decodeAudioData(await (await fetch(`sons/${S.voix}.mp3`)).arrayBuffer()); }
     catch (e) { console.warn("Adhan indisponible, carillon utilisé", e); }
   }
   buf ||= await carillon();
@@ -161,7 +164,8 @@ function sonner(k, ms) {
   jouer(k);
   $("sNom").textContent = `${NOMS[k]}, il est ${heure(ms)}`;
   $("sonne").hidden = false;
-  if ("Notification" in window && Notification.permission === "granted")
+  if (bureau?.notification) bureau.notification.show({ body: `C'est l'heure de ${NOMS[k]} : ${heure(ms)}, ${S.lieu.nom}` }).catch(e => console.warn(e));
+  else if ("Notification" in window && Notification.permission === "granted")
     navigator.serviceWorker?.ready.then(r => r.showNotification(`C'est l'heure de ${NOMS[k]}`, { body: `${heure(ms)}, ${S.lieu.nom}`, icon: "icon-192.png", tag: "adhan" })).catch(e => console.warn(e));
 }
 // Fenêtre de 3 min : les minuteries sont ralenties quand l'onglet est en arrière-plan.
@@ -182,9 +186,9 @@ async function garderEcran() {
   } catch (e) { console.warn(e); }
 }
 function etatAlertes() {
-  const n = "Notification" in window ? Notification.permission : "absent";
+  const n = bureau?.notification ? notifBureau : "Notification" in window ? Notification.permission : "absent";
   $("activer").textContent = S.alertes ? "Couper les alertes" : "Activer les alertes";
-  $("etat").textContent = !S.alertes ? "Les alertes sont coupées." : n === "granted" ? "Son et notifications activés." : n === "denied" ? "Son activé. Les notifications sont bloquées dans les réglages du navigateur." : n === "absent" ? "Son activé. Sur iPhone, ajoute l'app à l'écran d'accueil pour avoir aussi les notifications." : "Son activé, sans notifications.";
+  $("etat").textContent = !S.alertes ? "Les alertes sont coupées." : n === "granted" ? "Son et notifications activés." : n === "denied" ? (bureau ? "Son activé. Les notifications sont refusées : change-le dans le menu Adhan, Permissions." : "Son activé. Les notifications sont bloquées dans les réglages du navigateur.") : n === "absent" ? "Son activé. Sur iPhone, ajoute l'app à l'écran d'accueil pour avoir aussi les notifications." : "Son activé, sans notifications.";
   $("nomAdhan").textContent = S.sons.adhan || "Voix choisie ci-dessus";
   for (const k of ["adhan", "fajr"]) document.querySelector(`[data-retirer=${k}]`).hidden = !S.sons[k];
   $("nomFajr").textContent = S.sons.fajr || "Comme l'adhan";
@@ -201,7 +205,8 @@ async function basculer() {
   S.derniere = Date.now(); sauver();
   if (S.alertes) {
     audio().onstatechange = etatAlertes;
-    if ("Notification" in window && Notification.permission === "default") await Notification.requestPermission();
+    if (bureau) await demanderBureau();
+    else if ("Notification" in window && Notification.permission === "default") await Notification.requestPermission();
   } else arreter();
   etatAlertes();
 }
@@ -278,7 +283,7 @@ function reglages() {
   $("hAdj").textContent = `${signe(S.hAdj)} j`;
 }
 const signe = n => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n || 0);
-const maj = p => { Object.assign(S, p); S.derniere = Date.now(); sauver(); reglages(); rafraichir(); etatAlertes(); };
+const maj = p => { Object.assign(S, p); S.derniere = Date.now(); sauver(); reglages(); rafraichir(); etatAlertes(); if (barre) majBarre(true); };
 $("ville").innerHTML = `<option value="-1" disabled>Autre lieu</option>` + VILLES.map((v, i) => `<option value="${i}">${v[0]}</option>`).join("");
 $("methode").innerHTML = Object.entries(METHODES).map(([k, m]) => `<option value="${k}">${m.nom}</option>`).join("");
 $("ville").onchange = e => { const v = VILLES[e.target.value]; $("geoInfo").textContent = ""; maj({ lieu: lieuDe(v), methode: v[4], choisi: true }); };
@@ -297,10 +302,14 @@ $("cherche").oninput = e => {
   tempo = setTimeout(async () => {
     const moi = ++numero, ul = $("resultats");
     try {
-      const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&language=fr`);
-      const d = await r.json();
+      let liste;
+      if (ARTEFACT) liste = await villesLocales(q);
+      else {
+        const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&language=fr`);
+        liste = (await r.json()).results || [];
+      }
       if (moi !== numero) return;
-      villesTrouvees = (d.results || []).filter(v => v.timezone);
+      villesTrouvees = liste.filter(v => v.timezone);
       if (!villesTrouvees.length) { const p = document.createElement("p"); p.className = "petit"; p.textContent = "Aucune ville trouvée."; ul.replaceChildren(p); return; }
       ul.replaceChildren(...villesTrouvees.map((v, i) => {
         const li = document.createElement("li"), b = document.createElement("button"), s = document.createElement("small");
@@ -311,6 +320,26 @@ $("cherche").oninput = e => {
     } catch { if (moi === numero) { const p = document.createElement("p"); p.className = "petit"; p.textContent = "Recherche impossible sans connexion. Choisis une ville proposée."; ul.replaceChildren(p); } }
   }, 350);
 };
+// Recherche hors ligne : villes proposées (noms français) puis GeoNames (plus de 15 000 habitants).
+let baseVilles;
+const pays = new Intl.DisplayNames(["fr"], { type: "region" });
+const plat = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
+async function villesLocales(q) {
+  baseVilles ||= await (await fetch("villes.json")).json();
+  const n = plat(q), out = [], vu = new Set();
+  const ajoute = (name, cc, lat, lng, tz) => {
+    const k = `${plat(name)}${Math.round(lat)}${Math.round(lng)}`;
+    if (vu.has(k) || out.length >= 8) return;
+    vu.add(k); out.push({ name, latitude: lat, longitude: lng, timezone: tz, country_code: cc, country: cc ? pays.of(cc) : "" });
+  };
+  for (const [nom, lat, lng, tz] of VILLES) if (plat(nom).startsWith(n)) ajoute(nom, "", lat, lng, tz);
+  for (const debut of [true, false]) for (const [nom, cc, lat, lng, tz, , alt] of baseVilles.v) {
+    const noms = [nom, ...(alt ? alt.split("|") : [])].map(plat);
+    if (noms.some(x => debut ? x.startsWith(n) : x.includes(n))) ajoute(nom, cc, lat, lng, baseVilles.tz[tz]);
+    if (out.length >= 8) return out;
+  }
+  return out;
+}
 $("resultats").onclick = e => {
   const b = e.target.closest("[data-ville]"); if (!b) return;
   const v = villesTrouvees[b.dataset.ville];
@@ -345,8 +374,9 @@ document.addEventListener("click", e => {
 const API = "https://api.alquran.cloud/v1";
 const NOMS_FR = ["L'ouverture","La vache","La famille d'Imran","Les femmes","La table servie","Les bestiaux","Al-A'râf","Le butin","Le repentir","Jonas","Hûd","Joseph","Le tonnerre","Abraham","Al-Hijr","Les abeilles","Le voyage nocturne","La caverne","Marie","Tâ-Hâ","Les prophètes","Le pèlerinage","Les croyants","La lumière","Le discernement","Les poètes","Les fourmis","Le récit","L'araignée","Les Romains","Luqmân","La prosternation","Les coalisés","Saba","Le Créateur","Yâ-Sîn","Les rangés","Sâd","Les groupes","Le Pardonneur","Les versets détaillés","La consultation","L'ornement","La fumée","L'agenouillée","Al-Ahqâf","Muhammad","La victoire éclatante","Les appartements","Qâf","Qui éparpillent","At-Tûr","L'étoile","La lune","Le Tout Miséricordieux","L'événement","Le fer","La discussion","L'exode","L'éprouvée","Le rang","Le vendredi","Les hypocrites","La grande perte","Le divorce","L'interdiction","La royauté","La plume","Celle qui montre la vérité","Les voies d'ascension","Noé","Les djinns","L'enveloppé","Le revêtu d'un manteau","La résurrection","L'homme","Les envoyés","La nouvelle","Les anges qui arrachent les âmes","Il s'est renfrogné","L'obscurcissement","La rupture","Les fraudeurs","La déchirure","Les constellations","L'astre nocturne","Le Très-Haut","L'enveloppante","L'aube","La cité","Le soleil","La nuit","Le jour montant","Le réconfort","Le figuier","L'adhérence","La destinée","La preuve","La secousse","Les coursiers","Le fracas","La course aux richesses","Le temps","Les calomniateurs","L'éléphant","Quraych","L'ustensile","L'abondance","Les infidèles","Le secours","Les fibres","Le monothéisme pur","L'aube naissante","Les hommes"];
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const urlSourate = n => `${API}/surah/${n}/editions/quran-uthmani,fr.hamidullah`;
+const urlSourate = n => ARTEFACT ? `coran/${n}.json` : `${API}/surah/${n}/editions/quran-uthmani,fr.hamidullah`;
 async function json(url) {
+  if (ARTEFACT) { const r = await fetch(url); if (!r.ok) throw new Error(`HTTP ${r.status}`); return (await r.json()).data; }
   const c = await caches.open("coran-1");
   let r = await c.match(url);
   if (!r) {
@@ -362,12 +392,13 @@ let sourates = null, ouverte = 0;
 const arNum = n => n.toLocaleString("ar-EG");
 const sansMarques = t => t.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\uFEFF]/g, "");
 async function hors() {
+  if (ARTEFACT) return new Set(Array.from({ length: 114 }, (_, i) => i + 1));
   const c = await caches.open("coran-1"), k = new Set((await c.keys()).map(r => r.url));
   return new Set(Array.from({ length: 114 }, (_, i) => i + 1).filter(n => k.has(urlSourate(n))));
 }
 async function coranListe() {
   $("cLecture").hidden = true; $("cListe").hidden = false;
-  try { sourates ||= await json(`${API}/surah`); }
+  try { sourates ||= await json(ARTEFACT ? "coran/sourates.json" : `${API}/surah`); }
   catch { $("sourates").innerHTML = `<li class="petit">La liste des sourates n'a pas pu être chargée. Vérifie ta connexion.</li>`; return; }
   const dispo = await hors();
   const norm = t => sansMarques(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9\u0621-\u064A\u0671]/g, "").replace(/aa/g, "a").replace(/ee|ii/g, "i").replace(/oo|ou/g, "u");
@@ -464,5 +495,50 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) { ti
 
 aller("prieres"); reglages(); tick(); etatAlertes(); garderEcran();
 setInterval(tick, 1000, undefined);
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(e => console.warn(e));
+if (!ARTEFACT && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(e => console.warn(e));
+if (ARTEFACT) { $("geo").hidden = true; window.claude.use("desktop").then(brancherBureau, e => console.warn(e)); }
+
+// --- App de bureau Claude : icône, barre des menus, notifications du Mac.
+async function brancherBureau(d) {
+  if (!d) return;
+  if (!d.window) {
+    // Hors de la fenêtre de l'app : proposer de l'installer.
+    const st = await d.install?.state().catch(() => "unavailable");
+    const ouvrir = st === "installed" && d.install.open;
+    if (st !== "available" && !ouvrir) return;
+    const n = $("installer"), p = document.createElement("p"), b = document.createElement("button");
+    p.textContent = ouvrir ? "Adhan est installée sur ton ordinateur." : "Installe Adhan comme une vraie app sur ton ordinateur : sa fenêtre, son icône, et la prochaine prière dans la barre des menus.";
+    b.type = "button"; b.textContent = ouvrir ? "Ouvrir l'app" : "Installer l'app";
+    b.onclick = () => d.install[ouvrir ? "open" : "request"]().then(x => { if (x === "installed" || x === "opened") n.hidden = true; }, e => console.warn(e));
+    n.replaceChildren(p, b); n.hidden = false;
+    return;
+  }
+  bureau = d;
+  d.window.setOptions({ width: 1100, height: 760, minWidth: 380, minHeight: 560 }).catch(e => console.warn(e));
+  const img = new Image();
+  img.onload = () => { const c = document.createElement("canvas"); c.width = c.height = 256; c.getContext("2d").drawImage(img, 0, 0, 256, 256); d.app.dock.setIcon(c.toDataURL("image/png")).catch(e => console.warn(e)); };
+  img.src = "icon-512.png";
+  const st = await d.permissions.state().catch(() => ({}));
+  notifBureau = st.notifications === "granted" ? "granted" : st.notifications === "denied" ? "denied" : "default";
+  if (st["menu-bar"] === "granted") majBarre(true);
+  etatAlertes();
+}
+async function demanderBureau() {
+  const st = await bureau.permissions.request(["notifications", "menu-bar"]).catch(e => (console.warn(e), {}));
+  notifBureau = st.notifications === "granted" ? "granted" : st.notifications === "denied" ? "denied" : "default";
+  if (st["menu-bar"] === "granted") majBarre(true);
+}
+// Prochaine prière dans la barre des menus. Avec elle, fermer la fenêtre la cache seulement : l'adhan continue.
+function majBarre(force) {
+  if (!bureau?.tray) return;
+  const s = situation(Date.now()), t = `${NOMS[s.suivante.k]} ${heure(s.suivante.ms)}`;
+  if (t === barre && !force) return;
+  barre = t;
+  bureau.tray.set({ title: t, toolTip: `Prochaine prière à ${S.lieu.nom}`, menu: [
+    { label: `${S.lieu.nom} : ${t}`, enabled: false },
+    { label: "Ouvrir Adhan", click: () => bureau.window.show() },
+    { label: "Arrêter l'adhan", click: () => arreter() },
+  ] }).catch(e => { barre = ""; console.warn(e); });
+}
+setInterval(() => { if (barre) majBarre(); }, 15000);
 }
