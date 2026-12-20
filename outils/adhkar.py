@@ -172,11 +172,29 @@ SOMMEIL = [
         "Fais tes ablutions, couche-toi sur le côté droit, et que ce soient tes dernières paroles : si tu meurs cette nuit, tu meurs dans la fitra."),
 ]
 
+REVEIL = [
+    doua("En se réveillant",
+        "الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا، وَإِلَيْهِ النُّشُورُ",
+        "Louange à Allah qui nous a redonné la vie après nous avoir fait mourir, et c'est vers Lui la résurrection.",
+        "al-Boukhârî, Mouslim"),
+    doua("En se réveillant la nuit",
+        "لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ، سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَٰهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ الْعَلِيِّ الْعَظِيمِ، رَبِّ اغْفِرْ لِي",
+        "Il n'y a de divinité qu'Allah, Seul, sans associé. À Lui la royauté, à Lui la louange, et Il est capable de toute chose. Gloire à Allah, louange à Allah, il n'y a de divinité qu'Allah, Allah est le plus grand, et il n'y a de force ni de puissance qu'en Allah, le Très-Haut, l'Immense. Seigneur, pardonne-moi.",
+        "al-Boukhârî", 1,
+        "Celui qui se réveille la nuit et dit cela, puis demande pardon, est pardonné ; s'il fait ses ablutions et prie, sa prière est acceptée."),
+    doua("Pour la santé et le souffle rendus",
+        "الْحَمْدُ لِلَّهِ الَّذِي عَافَانِي فِي جَسَدِي، وَرَدَّ عَلَيَّ رُوحِي، وَأَذِنَ لِي بِذِكْرِهِ",
+        "Louange à Allah qui a préservé mon corps, qui m'a rendu mon âme et qui m'a permis de L'invoquer.",
+        "at-Tirmidhî"),
+    coran("La fin de la sourate Âl 'Imrân", 3, 190, 200, note="Le Prophète ﷺ récitait ces versets en se réveillant la nuit, en regardant le ciel (al-Boukhârî, Mouslim)."),
+]
+
 DONNEES = {
+    "reveil": {"nom": "Réveil", "info": "Au réveil, le matin ou au milieu de la nuit.", "l": REVEIL},
     "matin": {"nom": "Matin", "info": "Entre le Fajr et le lever du soleil, ou dans la matinée.", "l": MATIN},
     "soir": {"nom": "Soir", "info": "Entre l'Asr et le Maghrib, ou après le Maghrib.", "l": SOIR},
-    "enfants": {"nom": "Enfants", "info": "Pour protéger tes enfants et prier pour eux.", "l": ENFANTS},
     "sommeil": {"nom": "Sommeil", "info": "Avant de dormir, une fois couché.", "l": SOMMEIL},
+    "enfants": {"nom": "Enfants", "info": "Pour protéger tes enfants et prier pour eux.", "l": ENFANTS},
     "maison": {"nom": "Maison", "info": "Pour protéger la maison et ceux qui y vivent.", "l": MAISON},
 }
 
@@ -212,6 +230,10 @@ PHON = {
     "En entrant à la maison": "Bismillâhi walajnâ, wa bismillâhi kharajnâ, wa 'alâ rabbinâ tawakkalnâ.",
     "En sortant de la maison": "Bismillâh, tawakkaltou 'ala llâh, wa lâ hawla wa lâ qouwwata illâ billâh.",
     "Le soir, en fermant les portes": "Bismillâh.",
+    "En se réveillant": "Al-hamdou lillâhi lladhî ahyânâ ba'da mâ amâtanâ, wa ilayhi n-nouchoûr.",
+    "En se réveillant la nuit": "Lâ ilâha illa llâhou wahdahoû lâ charîka lah, lahou l-moulkou wa lahou l-hamd, wa houwa 'alâ koulli chay'in qadîr. Soubhâna llâh, wal-hamdou lillâh, wa lâ ilâha illa llâh, wallâhou akbar, wa lâ hawla wa lâ qouwwata illâ billâhi l-'aliyyi l-'adhîm. Rabbi ghfir lî.",
+    "Pour la santé et le souffle rendus": "Al-hamdou lillâhi lladhî 'âfânî fî jasadî, wa radda 'alayya roûhî, wa adhina lî bi-dhikrih.",
+    "Coran 3:190-200": "Inna fî khalqi s-samâwâti wal-ardi wakhtilâfi l-layli wan-nahâri la-âyâtin li-ouli l-albâb. Alladhîna yadhkouroûna llâha qiyâman wa qou'oûdan wa 'alâ jounoûbihim wa yatafakkaroûna fî khalqi s-samâwâti wal-ard, rabbanâ mâ khalaqta hâdhâ bâtilan soubhânaka faqinâ 'adhâba n-nâr. Rabbanâ innaka man toudkhili n-nâra faqad akhzaytah, wa mâ lidh-dhâlimîna min ansâr. Rabbanâ innanâ sami'nâ mounâdiyan younâdî lil-îmâni an âminoû bi-rabbikoum fa-âmannâ, rabbanâ faghfir lanâ dhounoûbanâ wa kaffir 'annâ sayyi'âtinâ wa tawaffanâ ma'a l-abrâr. Rabbanâ wa âtinâ mâ wa'adtanâ 'alâ rousoulika wa lâ toukhzinâ yawma l-qiyâmah, innaka lâ toukhlifou l-mî'âd. Fastajâba lahoum rabbouhoum annî lâ oudî'ou 'amala 'âmilin minkoum min dhakarin aw ounthâ, ba'doukoum min ba'd, falladhîna hâjaroû wa oukhrijoû min diyârihim wa oûdhoû fî sabîlî wa qâtaloû wa qoutiloû la-oukaffiranna 'anhoum sayyi'âtihim wa la-oudkhilannahoum jannâtin tajrî min tahtihâ l-anhâr, thawâban min 'indi llâh, wallâhou 'indahoû housnou th-thawâb. Lâ yaghourrannaka taqallouboû lladhîna kafaroû fil-bilâd. Matâ'oun qalîloun thoumma ma'wâhoum jahannam, wa bi'sa l-mihâd. Lâkini lladhîna ttaqaw rabbahoum lahoum jannâtoun tajrî min tahtihâ l-anhârou khâlidîna fîhâ nouzoulan min 'indi llâh, wa mâ 'inda llâhi khayroun lil-abrâr. Wa inna min ahli l-kitâbi laman you'minou billâhi wa mâ ounzila ilaykoum wa mâ ounzila ilayhim khâchi'îna lillâhi lâ yachtaroûna bi-âyâti llâhi thamanan qalîlâ, oulâ'ika lahoum ajrouhoum 'inda rabbihim, inna llâha sarî'ou l-hisâb. Yâ ayyouhâ lladhîna âmanoû sbiroû wa sâbiroû wa râbitoû wattaqoû llâha la'allakoum touflihoûn.",
     "En s'allongeant": "Bismika rabbî wada'tou janbî, wa bika arfa'ouh, fa-in amsakta nafsî farhamhâ, wa in arsaltahâ fahfadhhâ bimâ tahfadhou bihî 'ibâdaka s-sâlihîn.",
     "Tu as créé mon âme": "Allâhoumma innaka khalaqta nafsî wa anta tawaffâhâ, laka mamâtouhâ wa mahyâhâ, in ahyaytahâ fahfadhhâ, wa in amattahâ faghfir lahâ. Allâhoumma innî as'alouka l-'âfiyah.",
     "Préserve-moi de Ton châtiment": "Allâhoumma qinî 'adhâbaka yawma tab'athou 'ibâdak.",
@@ -234,6 +256,7 @@ AUDIO = {
     "Prière sur le Prophète ﷺ": "h98", "Refuge par les paroles parfaites d'Allah": "h97",
     "Protéger ses enfants (le mauvais œil, le mal)": "h146",
     "En entrant à la maison": "h18", "En sortant de la maison": "h16",
+    "En se réveillant": "h1", "En se réveillant la nuit": "h2", "Pour la santé et le souffle rendus": "h3", "Coran 3:190-200": "h4",
     "Sourate al-Ikhlâs|sommeil": ("h99", "Écouter les trois sourates"), "Ayat al-Kursi|sommeil": "h100",
     "Les deux derniers versets d'al-Baqara|sommeil": "h101", "En s'allongeant": "h102", "Tu as créé mon âme": "h103",
     "Préserve-moi de Ton châtiment": "h104", "En Ton nom je meurs et je vis": "h105", "Tasbîh avant de dormir": "h106",

@@ -616,7 +616,7 @@ let dCat = null;
 const jourCle = () => new Date(Date.now()).toLocaleDateString("sv");
 function douas() {
   if (S.douas?.j !== jourCle()) { S.douas = { j: jourCle(), c: {} }; sauver(); }
-  if (!dCat) { const s = situation(), now = Date.now(); dCat = now >= s.t.isha + 36e5 * 1.5 || now < s.t.fajr - 36e5 * 3 ? "sommeil" : now >= s.t.dhuhr + 36e5 * 2 || now < s.t.fajr ? "soir" : "matin"; }
+  if (!dCat) { const s = situation(), now = Date.now(); dCat = now >= s.t.fajr - 36e5 * 3 && now < s.t.fajr + 18e5 ? "reveil" : now >= s.t.isha + 36e5 * 1.5 || now < s.t.fajr - 36e5 * 3 ? "sommeil" : now >= s.t.dhuhr + 36e5 * 2 || now < s.t.fajr ? "soir" : "matin"; }
   const cat = ADHKAR[dCat], c = S.douas.c[dCat] ||= {};
   $("dOnglets").innerHTML = Object.entries(ADHKAR).map(([k, x]) => `<button type="button" role="tab" data-cat="${k}" aria-selected="${k === dCat}">${x.nom}</button>`).join("");
   $("dInfo").textContent = cat.info;
