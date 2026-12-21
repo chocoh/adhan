@@ -279,6 +279,17 @@ VOYAGE = [
         "al-Boukhârî, Mouslim", 1, "Dis « Allâhou akbar » trois fois sur chaque hauteur, puis cette invocation."),
 ]
 
+PLUIE = [
+    doua('Quand la pluie tombe', 'اللَّهُمَّ صَيِّبًا نَافِعًا', 'Ô Allah, fais-en une pluie abondante et bénéfique.', 'al-Boukhârî', 1, "Le moment de la pluie est un moment où l'invocation est exaucée : profites-en pour demander ce que tu veux."),
+    doua('Après la pluie', 'مُطِرْنَا بِفَضْلِ اللَّهِ وَرَحْمَتِهِ', "Nous avons reçu la pluie par la grâce d'Allah et Sa miséricorde.", 'al-Boukhârî, Mouslim', 1),
+    doua('Quand il pleut trop', 'اللَّهُمَّ حَوَالَيْنَا وَلَا عَلَيْنَا، اللَّهُمَّ عَلَى الْآكَامِ وَالظِّرَابِ، وَبُطُونِ الْأَوْدِيَةِ، وَمَنَابِتِ الشَّجَرِ', 'Ô Allah, autour de nous et non sur nous. Ô Allah, sur les collines et les hauteurs, au fond des vallées et là où poussent les arbres.', 'al-Boukhârî, Mouslim', 1, 'Pour une pluie qui fait des dégâts ou des inondations.'),
+    doua('En entendant le tonnerre', 'سُبْحَانَ الَّذِي يُسَبِّحُ الرَّعْدُ بِحَمْدِهِ وَالْمَلَائِكَةُ مِنْ خِيفَتِهِ', 'Gloire à Celui que le tonnerre glorifie par Sa louange, ainsi que les anges, par crainte de Lui.', "al-Mouwatta' (Mâlik)", 1, "'Abdallah ibn az-Zoubayr s'arrêtait de parler pour dire cela."),
+    doua('Quand le vent souffle', 'اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَهَا، وَخَيْرَ مَا فِيهَا، وَخَيْرَ مَا أُرْسِلَتْ بِهِ، وَأَعُوذُ بِكَ مِنْ شَرِّهَا، وَشَرِّ مَا فِيهَا، وَشَرِّ مَا أُرْسِلَتْ بِهِ', "Ô Allah, je Te demande son bien, le bien qu'il contient et le bien pour lequel il a été envoyé, et je cherche refuge auprès de Toi contre son mal, le mal qu'il contient et le mal pour lequel il a été envoyé.", 'Mouslim', 1, 'Ne maudis pas le vent.'),
+    doua('Pour demander la pluie', 'اللَّهُمَّ اسْقِنَا غَيْثًا مُغِيثًا مَرِيئًا مَرِيعًا، نَافِعًا غَيْرَ ضَارٍّ، عَاجِلًا غَيْرَ آجِلٍ', "Ô Allah, abreuve-nous d'une pluie secourable, salutaire et fertile, utile et non nuisible, prompte et non tardive.", 'Abou Dawoud', 1, 'En période de sécheresse.'),
+    doua('Appel au secours (sécheresse)', 'اللَّهُمَّ أَغِثْنَا، اللَّهُمَّ أَغِثْنَا، اللَّهُمَّ أَغِثْنَا', 'Ô Allah, secours-nous ! Ô Allah, secours-nous ! Ô Allah, secours-nous !', 'al-Boukhârî, Mouslim', 1),
+    doua('Pour la terre et les bêtes', 'اللَّهُمَّ اسْقِ عِبَادَكَ، وَبَهَائِمَكَ، وَانْشُرْ رَحْمَتَكَ، وَأَحْيِ بَلَدَكَ الْمَيِّتَ', 'Ô Allah, abreuve Tes serviteurs et Tes bêtes, répands Ta miséricorde et redonne vie à Ta terre morte.', 'Abou Dawoud', 1),
+]
+
 DONNEES = {
     "reveil": {"nom": "Réveil", "info": "Au réveil, le matin ou au milieu de la nuit.", "l": REVEIL},
     "matin": {"nom": "Matin", "info": "Entre le Fajr et le lever du soleil, ou dans la matinée.", "l": MATIN},
@@ -287,6 +298,7 @@ DONNEES = {
     "soir": {"nom": "Soir", "info": "Entre l'Asr et le Maghrib, ou après le Maghrib.", "l": SOIR},
     "sommeil": {"nom": "Sommeil", "info": "Avant de dormir, une fois couché.", "l": SOMMEIL},
     "voyage": {"nom": "Voyage", "info": "Pour le départ, la route, l'arrivée et le retour.", "l": VOYAGE},
+    "pluie": {"nom": "Pluie", "info": "Pour la pluie, l'orage, le vent et la sécheresse.", "l": PLUIE},
     "enfants": {"nom": "Enfants", "info": "Pour protéger tes enfants et prier pour eux.", "l": ENFANTS},
     "maison": {"nom": "Maison", "info": "Pour protéger la maison et ceux qui y vivent.", "l": MAISON},
 }
@@ -342,6 +354,14 @@ PHON = {
     "Souhait au voyageur": "Zawwadaka llâhou t-taqwâ, wa ghafara dhanbak, wa yassara laka l-khayra haythou mâ kount.",
     "En montant et en descendant": "En montant : Allâhou akbar. En descendant : Soubhâna llâh.",
     "Au retour du voyage": "Lâ ilâha illa llâhou wahdahoû lâ charîka lah, lahou l-moulkou wa lahou l-hamd, wa houwa 'alâ koulli chay'in qadîr. Âyiboûn, tâ'iboûn, 'âbidoûn, li-rabbinâ hâmidoûn. Sadaqa llâhou wa'dah, wa nasara 'abdah, wa hazama l-ahzâba wahdah.",
+    'Quand la pluie tombe': "Allâhoumma sayyiban nâfi'â.",
+    'Après la pluie': 'Moutirnâ bi-fadli llâhi wa rahmatih.',
+    'Quand il pleut trop': "Allâhoumma hawâlaynâ wa lâ 'alaynâ. Allâhoumma 'ala l-âkâmi wadh-dhirâb, wa boutoûni l-awdiyah, wa manâbiti ch-chajar.",
+    'En entendant le tonnerre': "Soubhâna lladhî yousabbihou r-ra'dou bi-hamdihî wal-malâ'ikatou min khîfatih.",
+    'Quand le vent souffle': "Allâhoumma innî as'alouka khayrahâ, wa khayra mâ fîhâ, wa khayra mâ oursilat bih, wa a'oûdhou bika min charrihâ, wa charri mâ fîhâ, wa charri mâ oursilat bih.",
+    'Pour demander la pluie': "Allâhoumma squinâ ghaythan moughîthan marî'an marî'â, nâfi'an ghayra dârr, 'âjilan ghayra âjil.",
+    'Appel au secours (sécheresse)': 'Allâhoumma aghithnâ, Allâhoumma aghithnâ, Allâhoumma aghithnâ.',
+    'Pour la terre et les bêtes': "Allâhoumma sqi 'ibâdak, wa bahâ'imak, wanchour rahmatak, wa ahyi baladaka l-mayyit.",
     "En se réveillant": "Al-hamdou lillâhi lladhî ahyânâ ba'da mâ amâtanâ, wa ilayhi n-nouchoûr.",
     "En se réveillant la nuit": "Lâ ilâha illa llâhou wahdahoû lâ charîka lah, lahou l-moulkou wa lahou l-hamd, wa houwa 'alâ koulli chay'in qadîr. Soubhâna llâh, wal-hamdou lillâh, wa lâ ilâha illa llâh, wallâhou akbar, wa lâ hawla wa lâ qouwwata illâ billâhi l-'aliyyi l-'adhîm. Rabbi ghfir lî.",
     "Pour la santé et le souffle rendus": "Al-hamdou lillâhi lladhî 'âfânî fî jasadî, wa radda 'alayya roûhî, wa adhina lî bi-dhikrih.",
@@ -376,6 +396,14 @@ AUDIO = {
     "En montant dans le véhicule": "h206", "L'invocation du voyage": "h207", "Celui qui part, à ceux qui restent": "h211",
     "Ceux qui restent, au voyageur": "h212", "Souhait au voyageur": "h213", "En montant et en descendant": "h214",
     "Refuge par les paroles parfaites d'Allah|voyage": "h216", "Au retour du voyage": "h217",
+    'Quand la pluie tombe': 'h172',
+    'Après la pluie': 'h173',
+    'Quand il pleut trop': 'h174',
+    'En entendant le tonnerre': 'h168',
+    'Quand le vent souffle': 'h167',
+    'Pour demander la pluie': 'h169',
+    'Appel au secours (sécheresse)': 'h170',
+    'Pour la terre et les bêtes': 'h171',
     "En se réveillant": "h1", "En se réveillant la nuit": "h2", "Pour la santé et le souffle rendus": "h3", "Coran 3:190-200": "h4",
     "Sourate al-Ikhlâs|sommeil": ("h99", "Écouter les trois sourates"), "Ayat al-Kursi|sommeil": "h100",
     "Les deux derniers versets d'al-Baqara|sommeil": "h101", "En s'allongeant": "h102", "Tu as créé mon âme": "h103",
