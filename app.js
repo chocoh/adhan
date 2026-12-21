@@ -718,13 +718,31 @@ async function flottant() {
   $("epingler").hidden = true;
   pip.document.body.append($("compact"));
   majCompact(true);
+  // Une seule fenêtre à l'écran : la grande se rétrécit et se cache juste sous la flottante,
+  // et la suit si on la déplace.
+  if (outerHeight > 300) tailleNormale = { width: outerWidth, height: outerHeight, x: screenX, y: screenY };
+  const cacher = () => { try {
+    if (outerWidth !== pip.outerWidth || outerHeight !== pip.outerHeight) resizeTo(pip.outerWidth, pip.outerHeight);
+    if (screenX !== pip.screenX || screenY !== pip.screenY) moveTo(pip.screenX, pip.screenY);
+  } catch {} };
+  cacher(); const suivi = setInterval(cacher, 700);
+  pipAgrandir = false;
   pip.addEventListener("pagehide", () => {
+    clearInterval(suivi);
     document.body.insertBefore(pipDoc.getElementById("compact"), $("mini"));
-    pipDoc = null; $("epingler").hidden = false; majCompact();
+    pipDoc = null; $("epingler").hidden = false;
+    if (pipAgrandir) {
+      document.body.classList.remove("forceCompact");
+      const t = tailleNormale || { width: 1100, height: 760, x: (screen.availWidth - 1100) / 2, y: (screen.availHeight - 760) / 2 };
+      try { resizeTo(t.width, t.height); moveTo(t.x, t.y); } catch {}
+      focus();
+    }
+    majCompact();
   });
 }
+let pipAgrandir = false;
 async function compacter(oui) {
-  if (pipDoc && !oui) { pipDoc.defaultView.close(); return; }
+  if (pipDoc && !oui) { pipAgrandir = true; pipDoc.defaultView.close(); return; }
   if (oui && !bureau?.window && "documentPictureInPicture" in window) {
     try { await flottant(); return; } catch (e) { console.warn(e); }
   }
@@ -767,7 +785,6 @@ $("epingler").hidden = !("documentPictureInPicture" in window) || !!bureau?.wind
 $("epingler").onclick = async () => {
   try {
     await flottant();
-    if (new URLSearchParams(location.search).has("compact")) { try { resizeTo(1100, 760); } catch {} }
   } catch (e) { console.warn(e); }
 };
 // Icône « Adhan Lecteur » du bureau : ouvre directement en lecteur compact.
