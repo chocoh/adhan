@@ -290,6 +290,15 @@ PLUIE = [
     doua('Pour la terre et les bêtes', 'اللَّهُمَّ اسْقِ عِبَادَكَ، وَبَهَائِمَكَ، وَانْشُرْ رَحْمَتَكَ، وَأَحْيِ بَلَدَكَ الْمَيِّتَ', 'Ô Allah, abreuve Tes serviteurs et Tes bêtes, répands Ta miséricorde et redonne vie à Ta terre morte.', 'Abou Dawoud', 1),
 ]
 
+MALADE = [
+    doua('Quand on a mal quelque part', 'بِسْمِ اللَّهِ (ثَلَاثًا)، أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ (سَبْعَ مَرَّاتٍ)', "Au nom d'Allah (3 fois). Je cherche refuge auprès d'Allah et de Sa puissance contre le mal que je ressens et que je redoute (7 fois).", 'Mouslim', 1, "Pose la main sur l'endroit qui fait mal pendant que tu le dis."),
+    doua('Pour guérir un malade', 'اللَّهُمَّ رَبَّ النَّاسِ، أَذْهِبِ الْبَأْسَ، اشْفِ أَنْتَ الشَّافِي، لَا شِفَاءَ إِلَّا شِفَاؤُكَ، شِفَاءً لَا يُغَادِرُ سَقَمًا', "Ô Allah, Seigneur des hommes, fais disparaître le mal et guéris, Tu es Celui qui guérit. Il n'y a de guérison que Ta guérison, une guérison qui ne laisse aucune maladie.", 'al-Boukhârî, Mouslim', 1, "Le Prophète ﷺ la disait en passant la main droite sur le malade. Pas d'enregistrement pour celle-ci."),
+    doua('En rendant visite au malade', 'لَا بَأْسَ، طَهُورٌ إِنْ شَاءَ اللَّهُ', "Ce n'est rien, c'est une purification, si Allah le veut.", 'al-Boukhârî', 1, "Celui qui rend visite à un malade marche dans les jardins du Paradis jusqu'à ce qu'il s'asseye, puis la miséricorde le recouvre (at-Tirmidhî, Ibn Mâjah)."),
+    doua('Demander sa guérison', 'أَسْأَلُ اللَّهَ الْعَظِيمَ، رَبَّ الْعَرْشِ الْعَظِيمِ، أَنْ يَشْفِيَكَ', "Je demande à Allah l'Immense, Seigneur du Trône immense, de te guérir.", 'Abou Dawoud, at-Tirmidhî', 7, 'Le malade guérit, sauf si son heure est arrivée.'),
+    doua('Le malade gravement atteint', 'اللَّهُمَّ اغْفِرْ لِي، وَارْحَمْنِي، وَأَلْحِقْنِي بِالرَّفِيقِ الْأَعْلَى', 'Ô Allah, pardonne-moi, fais-moi miséricorde et réunis-moi avec le Compagnon suprême.', 'al-Boukhârî, Mouslim', 1, 'Parmi les dernières paroles du Prophète ﷺ.'),
+    doua("Paroles d'unicité pour le malade", 'لَا إِلَٰهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَرُ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَا إِلَٰهَ إِلَّا اللَّهُ لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، لَا إِلَٰهَ إِلَّا اللَّهُ وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ', "Il n'y a de divinité qu'Allah, et Allah est le plus grand. Il n'y a de divinité qu'Allah, Seul. Il n'y a de divinité qu'Allah, Seul, sans associé. Il n'y a de divinité qu'Allah, à Lui la royauté et la louange. Il n'y a de divinité qu'Allah, et il n'y a de force ni de puissance qu'en Allah.", 'at-Tirmidhî, Ibn Mâjah', 1, 'Celui qui les dit pendant sa maladie puis meurt, le Feu ne le touchera pas.'),
+]
+
 DONNEES = {
     "reveil": {"nom": "Réveil", "info": "Au réveil, le matin ou au milieu de la nuit.", "l": REVEIL},
     "matin": {"nom": "Matin", "info": "Entre le Fajr et le lever du soleil, ou dans la matinée.", "l": MATIN},
@@ -299,6 +308,7 @@ DONNEES = {
     "sommeil": {"nom": "Sommeil", "info": "Avant de dormir, une fois couché.", "l": SOMMEIL},
     "voyage": {"nom": "Voyage", "info": "Pour le départ, la route, l'arrivée et le retour.", "l": VOYAGE},
     "pluie": {"nom": "Pluie", "info": "Pour la pluie, l'orage, le vent et la sécheresse.", "l": PLUIE},
+    "malade": {"nom": "Malade", "info": "Quand on a mal, pour guérir un malade et en lui rendant visite.", "l": MALADE},
     "enfants": {"nom": "Enfants", "info": "Pour protéger tes enfants et prier pour eux.", "l": ENFANTS},
     "maison": {"nom": "Maison", "info": "Pour protéger la maison et ceux qui y vivent.", "l": MAISON},
 }
@@ -362,6 +372,12 @@ PHON = {
     'Pour demander la pluie': "Allâhoumma squinâ ghaythan moughîthan marî'an marî'â, nâfi'an ghayra dârr, 'âjilan ghayra âjil.",
     'Appel au secours (sécheresse)': 'Allâhoumma aghithnâ, Allâhoumma aghithnâ, Allâhoumma aghithnâ.',
     'Pour la terre et les bêtes': "Allâhoumma sqi 'ibâdak, wa bahâ'imak, wanchour rahmatak, wa ahyi baladaka l-mayyit.",
+    'Quand on a mal quelque part': "Bismillâh (3 fois). A'oûdhou billâhi wa qoudratihî min charri mâ ajidou wa ouhâdhir (7 fois).",
+    'Pour guérir un malade': "Allâhoumma rabba n-nâs, adh-hibi l-ba's, ichfi anta ch-châfî, lâ chifâ'a illâ chifâ'ouk, chifâ'an lâ youghâdirou saqamâ.",
+    'En rendant visite au malade': "Lâ ba's, tahoûroun in châ'a llâh.",
+    'Demander sa guérison': "As'alou llâha l-'adhîm, rabba l-'archi l-'adhîm, an yachfiyak.",
+    'Le malade gravement atteint': "Allâhoumma ghfir lî, warhamnî, wa alhiqnî bir-rafîqi l-a'lâ.",
+    "Paroles d'unicité pour le malade": 'Lâ ilâha illa llâhou wallâhou akbar. Lâ ilâha illa llâhou wahdah. Lâ ilâha illa llâhou wahdahoû lâ charîka lah. Lâ ilâha illa llâhou lahou l-moulkou wa lahou l-hamd. Lâ ilâha illa llâhou wa lâ hawla wa lâ qouwwata illâ billâh.',
     "En se réveillant": "Al-hamdou lillâhi lladhî ahyânâ ba'da mâ amâtanâ, wa ilayhi n-nouchoûr.",
     "En se réveillant la nuit": "Lâ ilâha illa llâhou wahdahoû lâ charîka lah, lahou l-moulkou wa lahou l-hamd, wa houwa 'alâ koulli chay'in qadîr. Soubhâna llâh, wal-hamdou lillâh, wa lâ ilâha illa llâh, wallâhou akbar, wa lâ hawla wa lâ qouwwata illâ billâhi l-'aliyyi l-'adhîm. Rabbi ghfir lî.",
     "Pour la santé et le souffle rendus": "Al-hamdou lillâhi lladhî 'âfânî fî jasadî, wa radda 'alayya roûhî, wa adhina lî bi-dhikrih.",
@@ -404,6 +420,11 @@ AUDIO = {
     'Pour demander la pluie': 'h169',
     'Appel au secours (sécheresse)': 'h170',
     'Pour la terre et les bêtes': 'h171',
+    'Quand on a mal quelque part': 'h243',
+    'En rendant visite au malade': 'h147',
+    'Demander sa guérison': 'h148',
+    'Le malade gravement atteint': 'h150',
+    "Paroles d'unicité pour le malade": 'h152',
     "En se réveillant": "h1", "En se réveillant la nuit": "h2", "Pour la santé et le souffle rendus": "h3", "Coran 3:190-200": "h4",
     "Sourate al-Ikhlâs|sommeil": ("h99", "Écouter les trois sourates"), "Ayat al-Kursi|sommeil": "h100",
     "Les deux derniers versets d'al-Baqara|sommeil": "h101", "En s'allongeant": "h102", "Tu as créé mon âme": "h103",
