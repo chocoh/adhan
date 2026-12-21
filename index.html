@@ -21,6 +21,7 @@
 <header id="ciel" data-p="dhuhr">
   <div class="haut">
     <button id="lieu" type="button" aria-label="Changer de ville"></button>
+    <button id="compacter" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 10l6-6M14 10V5.5M14 10h4.5M10 14l-6 6M10 14v4.5M10 14H5.5"/></svg>Compact</button>
     <p id="dates"></p>
   </div>
   <div class="prochaine">
@@ -185,6 +186,15 @@
   <button data-v="douas" type="button"><svg viewBox="0 0 24 24"><path d="M12 21c-4.5-3-8-6.2-8-10.2A4.3 4.3 0 0 1 12 8a4.3 4.3 0 0 1 8 2.8c0 4-3.5 7.2-8 10.2z"/></svg>Douas</button>
   <button data-v="reglages" type="button"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Réglages</button>
 </nav>
+
+<div id="compact" aria-label="Lecteur compact">
+  <div class="cPriere"><b id="kNom"></b> <span id="kHeure"></span><small id="kReste"></small></div>
+  <div class="cLecture" id="kLecture" hidden><span id="kTitre"></span>
+    <button id="kJouer" type="button" aria-label="Pause"><svg viewBox="0 0 24 24"><path id="kIcone" d="M8 5.5v13l11-6.5z"/></svg></button>
+    <button id="kStop" type="button" aria-label="Arrêter"><svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg></button>
+  </div>
+  <button id="agrandir" type="button" aria-label="Agrandir la fenêtre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4l-6 6M20 4v4.5M20 4h-4.5M4 20l6-6M4 20v-4.5M4 20h4.5"/></svg></button>
+</div>
 
 <div id="mini" role="region" aria-label="Lecture en cours" hidden>
   <button id="mOuvrir" type="button"><b id="miniTitre"></b><small id="miniSous"></small></button>

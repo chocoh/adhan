@@ -137,3 +137,16 @@ body.avecMini main{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .reduire{display:flex;align-items:center;gap:6px;padding:0 14px;border:1px solid var(--trait);border-radius:12px;font-weight:600}.reduire svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2}
 .ecouter{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin-top:10px;border-radius:12px;background:var(--actif);color:var(--indigo);font-weight:600}.ecouter svg{width:18px;height:18px;fill:currentColor}
 @media(min-width:860px){#mini{inset-inline-start:calc(45% + 16px);inset-inline-end:16px;bottom:84px}}
+#compacter{display:flex;align-items:center;gap:6px;padding:0 12px;background:#0003;font-weight:600;font-size:14px;margin-inline-end:auto}#compacter svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+#compact{display:none}
+body.compact>*:not(#compact):not(#sonne){display:none!important}
+body.compact{overflow:hidden}
+body.compact #compact{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:12px 56px 12px 18px;background:linear-gradient(160deg,#1d1c55,#3a2f7a);color:#fff;app-region:drag}
+#compact button{app-region:no-drag;color:#fff;min-width:44px;min-height:44px;display:grid;place-items:center;border-radius:12px}
+#compact svg{width:22px;height:22px;fill:currentColor}
+.cPriere{font-size:22px;line-height:1.15}.cPriere b{font-weight:700}.cPriere span{font-variant-numeric:tabular-nums;font-weight:700}
+.cPriere small{display:block;font-size:14px;opacity:.8}
+.cLecture{display:flex;align-items:center;gap:2px;background:#ffffff1f;border-radius:12px;padding:2px 2px 2px 12px}
+.cLecture span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+#agrandir{position:absolute;top:8px;right:8px;background:#ffffff1f}#agrandir svg{fill:none;stroke:currentColor;stroke-width:2}
+body.compact #sonne{inset:auto 8px 8px;padding:10px 12px}

@@ -108,6 +108,7 @@ function tick(now = Date.now()) {
   $("pHeure").textContent = heure(n.ms);
   const mn = Math.ceil((n.ms - now) / 6e4), h = Math.floor(mn / 60);
   $("pReste").textContent = mn <= 1 ? "dans moins d'une minute" : `dans ${h ? `${h} h ${String(mn % 60).padStart(2, "0")}` : `${mn} min`}`;
+  $("kNom").textContent = NOMS[n.k]; $("kHeure").textContent = heure(n.ms); $("kReste").textContent = $("pReste").textContent;
   const c = [s.j.d, s.j.m, n.k, decal, Math.floor(now / 3e5)].join();
   if (c !== cle) {
     cle = c;
@@ -536,6 +537,7 @@ function jouerDoua(cat, i) {
 }
 // Mini-lecteur : reste en bas pendant qu'on navigue dans l'app.
 function majMini() {
+  majCompact();
   const actif = !!((piste || douaEnCours) && voix.getAttribute("src")), lit = actif && !voix.paused;
   const ici = (piste && vue === "coran" && !$("cLecture").hidden && ouverte === piste.s) || (douaEnCours && vue === "douas" && dCat === douaEnCours.cat);
   $("mini").hidden = !actif || !!ici;
@@ -688,15 +690,46 @@ async function brancherBureau(d) {
     return;
   }
   bureau = d;
-  d.window.setOptions({ width: 1100, height: 760, minWidth: 380, minHeight: 560 }).catch(e => console.warn(e));
+  d.window.setOptions({ width: 1100, height: 760, minWidth: 300, minHeight: 120 }).catch(e => console.warn(e));
   const img = new Image();
   img.onload = () => { const c = document.createElement("canvas"); c.width = c.height = 256; c.getContext("2d").drawImage(img, 0, 0, 256, 256); d.app.dock.setIcon(c.toDataURL("image/png")).catch(e => console.warn(e)); };
   img.src = "icon-512.png";
   const st = await d.permissions.state().catch(() => ({}));
   notifBureau = st.notifications === "granted" ? "granted" : st.notifications === "denied" ? "denied" : "default";
   if (st["menu-bar"] === "granted") majBarre(true);
+  $("compacter").hidden = false;
   etatAlertes();
 }
+// --- Mode compact : la fenêtre devient un petit lecteur (prochaine prière + lecture en cours).
+// Il s'active aussi tout seul quand la fenêtre est très basse.
+let tailleNormale = null;
+async function compacter(oui) {
+  if (bureau?.window) {
+    try {
+      if (oui) { const b = await bureau.window.getBounds(); if (b.height > 300) tailleNormale = { width: b.width, height: b.height }; }
+      await bureau.window.place(oui ? { anchor: "bottom_right", margin: 24, width: 380, height: 150 } : { anchor: "center", ...(tailleNormale || { width: 1100, height: 760 }) });
+    } catch (e) { console.warn(e); }
+  } else if (!oui) document.body.classList.remove("forceCompact");
+  if (oui && !bureau?.window) document.body.classList.add("forceCompact");
+  majCompact();
+}
+function majCompact() {
+  const c = innerHeight < 300 || document.body.classList.contains("forceCompact");
+  document.body.classList.toggle("compact", c);
+  if (!c) return;
+  const lit = !voix.paused, actif = (piste || douaEnCours) && voix.getAttribute("src");
+  $("kLecture").hidden = !actif;
+  if (actif) {
+    $("kTitre").textContent = piste ? `${NOMS_FR[piste.s - 1]} · ${piste.a ? `v. ${piste.a}` : "basmala"}` : douaEnCours.titre;
+    $("kIcone").setAttribute("d", lit ? "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" : "M8 5.5v13l11-6.5z");
+    $("kJouer").setAttribute("aria-label", lit ? "Pause" : "Lecture");
+  }
+}
+addEventListener("resize", majCompact);
+$("compacter").onclick = () => compacter(true);
+$("agrandir").onclick = () => compacter(false);
+$("kJouer").onclick = () => voix.paused ? voix.play().catch(e => console.warn(e)) : voix.pause();
+$("kStop").onclick = () => $("mFermer").click();
 async function demanderBureau() {
   const st = await bureau.permissions.request(["notifications", "menu-bar"]).catch(e => (console.warn(e), {}));
   notifBureau = st.notifications === "granted" ? "granted" : st.notifications === "denied" ? "denied" : "default";
@@ -710,7 +743,8 @@ function majBarre(force) {
   barre = t;
   bureau.tray.set({ title: t, toolTip: `Prochaine prière à ${S.lieu.nom}`, menu: [
     { label: `${S.lieu.nom} : ${t}`, enabled: false },
-    { label: "Ouvrir Adhan", click: () => bureau.window.show() },
+    { label: "Ouvrir Adhan", click: () => { bureau.window.show(); compacter(false); } },
+    { label: "Lecteur compact", click: () => { bureau.window.show(); compacter(true); } },
     { label: "Arrêter l'adhan", click: () => arreter() },
   ] }).catch(e => { barre = ""; console.warn(e); });
 }
