@@ -715,11 +715,12 @@ async function flottant() {
   pip.document.documentElement.lang = "fr";
   pip.document.body.className = "compact";
   pipDoc = pip.document;
+  $("epingler").hidden = true;
   pip.document.body.append($("compact"));
   majCompact(true);
   pip.addEventListener("pagehide", () => {
     document.body.insertBefore(pipDoc.getElementById("compact"), $("mini"));
-    pipDoc = null; majCompact();
+    pipDoc = null; $("epingler").hidden = false; majCompact();
   });
 }
 async function compacter(oui) {
@@ -740,6 +741,7 @@ async function compacter(oui) {
         if (outerHeight > 300) tailleNormale = { width: outerWidth, height: outerHeight, x: screenX, y: screenY };
         resizeTo(400, 190); moveTo(screen.availWidth - 424, screen.availHeight - 214);
       } else if (tailleNormale) { resizeTo(tailleNormale.width, tailleNormale.height); moveTo(tailleNormale.x, tailleNormale.y); }
+      else if (outerHeight < 400) { resizeTo(1100, 760); moveTo((screen.availWidth - 1100) / 2, (screen.availHeight - 760) / 2); }
     } catch (e) { console.warn(e); }
     document.body.classList.toggle("forceCompact", oui);
   }
@@ -760,6 +762,19 @@ function majCompact() {
 addEventListener("resize", majCompact);
 $("compacter").onclick = () => compacter(true);
 $("agrandir").onclick = () => compacter(false);
+// Bouton 📌 : met le lecteur dans une fenêtre flottante, toujours au-dessus.
+$("epingler").hidden = !("documentPictureInPicture" in window) || !!bureau?.window;
+$("epingler").onclick = async () => {
+  try {
+    await flottant();
+    if (new URLSearchParams(location.search).has("compact")) { try { resizeTo(1100, 760); } catch {} }
+  } catch (e) { console.warn(e); }
+};
+// Icône « Adhan Lecteur » du bureau : ouvre directement en lecteur compact.
+if (new URLSearchParams(location.search).has("compact")) {
+  document.body.classList.add("forceCompact"); majCompact();
+  try { resizeTo(420, 200); moveTo(screen.availWidth - 444, screen.availHeight - 224); } catch {}
+}
 $("kJouer").onclick = () => voix.paused ? voix.play().catch(e => console.warn(e)) : voix.pause();
 $("kStop").onclick = () => $("mFermer").click();
 async function demanderBureau() {
