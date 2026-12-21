@@ -1,5 +1,6 @@
 {
-const $ = id => document.getElementById(id);
+let pipDoc = null; // document de la fenêtre flottante, quand le lecteur compact y est
+const $ = id => document.getElementById(id) || pipDoc?.getElementById(id);
 // Dans Claude (artifact) : pas d'accès réseau externe ni de position, données intégrées.
 const ARTEFACT = typeof window.claude?.use === "function";
 let bureau = null, notifBureau = "absent", barre = "";
@@ -702,7 +703,30 @@ async function brancherBureau(d) {
 // --- Mode compact : la fenêtre devient un petit lecteur (prochaine prière + lecture en cours).
 // Il s'active aussi tout seul quand la fenêtre est très basse.
 let tailleNormale = null;
+// Fenêtre flottante (Chrome, Edge) : reste au-dessus de toutes les autres fenêtres.
+async function flottant() {
+  const pip = await documentPictureInPicture.requestWindow({ width: 400, height: 190 });
+  // Un lancement avec une taille forcée (--window-size) l'impose aussi ici : on corrige.
+  if (pip.outerHeight > 320) try { pip.resizeTo(400, 220); } catch (e) { console.warn(e); }
+  for (const l of document.querySelectorAll('link[rel="stylesheet"]')) {
+    const n = pip.document.createElement("link"); n.rel = "stylesheet"; n.href = l.href; pip.document.head.append(n);
+  }
+  pip.document.title = "Adhan";
+  pip.document.documentElement.lang = "fr";
+  pip.document.body.className = "compact";
+  pipDoc = pip.document;
+  pip.document.body.append($("compact"));
+  majCompact(true);
+  pip.addEventListener("pagehide", () => {
+    document.body.insertBefore(pipDoc.getElementById("compact"), $("mini"));
+    pipDoc = null; majCompact();
+  });
+}
 async function compacter(oui) {
+  if (pipDoc && !oui) { pipDoc.defaultView.close(); return; }
+  if (oui && !bureau?.window && "documentPictureInPicture" in window) {
+    try { await flottant(); return; } catch (e) { console.warn(e); }
+  }
   if (bureau?.window) {
     try {
       if (oui) { const b = await bureau.window.getBounds(); if (b.height > 300) tailleNormale = { width: b.width, height: b.height }; }
@@ -723,8 +747,8 @@ async function compacter(oui) {
 }
 function majCompact() {
   const c = innerHeight < 300 || document.body.classList.contains("forceCompact");
-  document.body.classList.toggle("compact", c);
-  if (!c) return;
+  document.body.classList.toggle("compact", c && !pipDoc);
+  if (!c && !pipDoc) return;
   const lit = !voix.paused, actif = (piste || douaEnCours) && voix.getAttribute("src");
   $("kLecture").hidden = !actif;
   if (actif) {
