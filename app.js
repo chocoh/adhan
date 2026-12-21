@@ -697,7 +697,6 @@ async function brancherBureau(d) {
   const st = await d.permissions.state().catch(() => ({}));
   notifBureau = st.notifications === "granted" ? "granted" : st.notifications === "denied" ? "denied" : "default";
   if (st["menu-bar"] === "granted") majBarre(true);
-  $("compacter").hidden = false;
   etatAlertes();
 }
 // --- Mode compact : la fenêtre devient un petit lecteur (prochaine prière + lecture en cours).
@@ -709,8 +708,17 @@ async function compacter(oui) {
       if (oui) { const b = await bureau.window.getBounds(); if (b.height > 300) tailleNormale = { width: b.width, height: b.height }; }
       await bureau.window.place(oui ? { anchor: "bottom_right", margin: 24, width: 380, height: 150 } : { anchor: "center", ...(tailleNormale || { width: 1100, height: 760 }) });
     } catch (e) { console.warn(e); }
-  } else if (!oui) document.body.classList.remove("forceCompact");
-  if (oui && !bureau?.window) document.body.classList.add("forceCompact");
+  } else {
+    // Navigateur : une fenêtre d'app (icône du bureau, app web) se laisse rétrécir ;
+    // un onglet normal non, alors on affiche le lecteur compact dans la page.
+    try {
+      if (oui) {
+        if (outerHeight > 300) tailleNormale = { width: outerWidth, height: outerHeight, x: screenX, y: screenY };
+        resizeTo(400, 190); moveTo(screen.availWidth - 424, screen.availHeight - 214);
+      } else if (tailleNormale) { resizeTo(tailleNormale.width, tailleNormale.height); moveTo(tailleNormale.x, tailleNormale.y); }
+    } catch (e) { console.warn(e); }
+    document.body.classList.toggle("forceCompact", oui);
+  }
   majCompact();
 }
 function majCompact() {
