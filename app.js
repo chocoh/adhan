@@ -222,6 +222,8 @@ function etatAlertes() {
   if (!S.choisi) ligne(`Horaires de ${S.lieu.nom}. C'est bien ta ville ?`, ["Oui", () => maj({ choisi: true })], ["Changer", () => aller("reglages")]);
   else if (!S.alertes) ligne("L'adhan ne sonne pas encore.", ["Activer les alertes", basculer]);
   else if (muet) ligne("Le navigateur a mis le son en pause.", ["Réactiver le son", () => audio()]);
+  // Le navigateur bloque le son tant qu'on n'a pas cliqué : un grand écran le demande dès l'ouverture.
+  $("deverrou").hidden = !(S.choisi && S.alertes && muet);
 }
 async function basculer() {
   S.alertes = !S.alertes;
@@ -233,8 +235,15 @@ async function basculer() {
   } else arreter();
   etatAlertes();
 }
-// Le moindre toucher débloque le son après une réouverture.
-addEventListener("pointerdown", () => { if (S.alertes) { audio().onstatechange = etatAlertes; } });
+// Le moindre clic ou touche débloque le son après une réouverture.
+function debloquer() {
+  if (!S.alertes) return;
+  const c = audio(); c.onstatechange = etatAlertes;
+  try { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(); } catch {}
+  setTimeout(etatAlertes, 300);
+}
+addEventListener("pointerdown", debloquer, true);
+addEventListener("keydown", debloquer, true);
 
 async function importer(k, input) {
   const f = input.files[0]; input.value = "";
@@ -717,6 +726,7 @@ async function flottant() {
   pipDoc = pip.document;
   $("epingler").hidden = true;
   pip.document.body.append($("compact"));
+  pip.document.addEventListener("pointerdown", debloquer, true);
   majCompact(true);
   // Une seule fenêtre à l'écran : la grande se rétrécit et se cache juste sous la flottante,
   // et la suit si on la déplace.
